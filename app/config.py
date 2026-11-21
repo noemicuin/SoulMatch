@@ -1,0 +1,53 @@
+import logging
+from functools import lru_cache
+from typing import Literal, Optional
+
+from pydantic import ValidationError, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
+
+
+class ConfigError(RuntimeError):
+    """Raised at startup when required configuration is missing."""
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", case_sensitive=False
+    )
+
+    # Required, no default
+    cookie_secret: str
+
+    reply_mode: Literal["scripted", "llm"] = "scripted"
+    llm_provider: Literal["openai", "anthropic"] = "openai"
+    llm_api_key: Optional[str] = None
+    llm_model: str = "gpt-4o-mini"
+    llm_timeout_seconds: float = 8.0
+    llm_max_response_chars: int = 300
+    default_speed_multiplier: float = 60.0
+    database_url: str = "sqlite:///data/soulmatch.db"
+
+    @model_validator(mode="after")
+    def _fallback_to_scripted_without_key(self) -> "Settings":
+        if self.llm_api_key is not None and not self.llm_api_key.strip():
+            self.llm_api_key = None
+        if self.reply_mode == "llm" and not self.llm_api_key:
+            logger.warning("REPLY_MODE is 'llm' but LLM_API_KEY is not set; falling back to scripted mode")
+            self.reply_mode = "scripted"
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    try:
+        return Settings()  # type: ignore[call-arg]
+    except ValidationError as exc:
+        missing = [str(e["loc"][0]).upper() for e in exc.errors() if e["type"] == "missing"]
+        if missing:
+            raise ConfigError(
+                "Missing required configuration value(s): " + ", ".join(missing)
+                + ". Set them in the environment or in a .env file."
+            ) from None
+        raise ConfigError(f"Invalid configuration: {exc}") from None

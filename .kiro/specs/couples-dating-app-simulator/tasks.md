@@ -24,13 +24,13 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Implement `tests/conftest.py` with an in-memory SQLite fixture and a fake LLM client
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 9.6, 13.2, 13.3, 13.4_
 
-  - [ ] 1.2 [Shared] Define the four SQLModel tables as the agreed contract
+  - [x] 1.2 [Shared] Define the four SQLModel tables as the agreed contract
     - Implement `app/models.py` with exactly User, Match, Message, Session and the columns in the design (bot-only nullable columns on User including `script_bank` and `agentic_directive` as JSON, Conversation_State columns on Match, `channel`, `is_shared_excerpt`, `moment_type` on Message)
     - Add unique constraints on Match (`user_id`, `bot_id`) and Session `join_code`
     - Add `create_db_and_tables()` for startup
     - _Requirements: 12.1, 12.2, 12.3, 6.6, 2.7, 14.4_
 
-  - [ ] 1.3 [Shared] Add service interface stubs and empty router modules
+  - [-] 1.3 [Shared] Add service interface stubs and empty router modules
     - `app/services/matchmaking.py`: `get_feed(user, limit)`, `swipe(user, bot, direction) -> SwipeResult`, `get_matches(user)` raising `NotImplementedError`. `swipe` is documented to call `bot_chat.on_match(match)` when a match is created
     - `app/services/bot_chat.py`: `on_match(match)` (init Conversation_State, opener) and `handle_user_message(match, text) -> list[BotAction]` as stubs
     - `app/services/reply_generator.py`: `generate_reply(persona, action, conversation_state, history) -> str | None` stub
@@ -38,7 +38,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Empty `APIRouter` modules: `routers/session.py`, `profile.py`, `feed.py`, `matches.py`, `pages.py`, `partner.py`, `bot_chat_ws.py`
     - _Requirements: 6.8, 7.1, 7.5, 5.1, 6.2, 15.1_
 
-  - [ ] 1.4 [Shared] Define the persona JSON format with stub personas
+  - [x] 1.4 [Shared] Define the persona JSON format with stub personas
     - Implement `app/persona_schema.py`: Pydantic model for a persona (display name, age, gender, looking-for, bio, interests, avatar, personality, speaking style, archetype in Catfish/Ghoster/Dry_Texter, `likes_back`, `agentic_directive` with reply delay, ghosting trigger turn, money-request trigger turn, and `script_bank` with keys `opener`, `warm_reply`, `enthusiastic_reply`, `money_ask`, `one_word_or_stock`, `fallback`)
     - Create `data/personas.json` with three stub personas, one per archetype, each with valid directives and script banks
     - _Requirements: 4.3, 4.4, 4.8_
