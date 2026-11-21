@@ -16,7 +16,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
 
 ## Tasks
 
-- [ ] 1. Shared setup (both developers, do first)
+- [x] 1. Shared setup (both developers, do first)
   - [x] 1.1 [Shared] Create project skeleton, config, and app entry point
     - Create `app/`, `app/routers/`, `app/services/`, `app/llm/`, `app/ws/`, `app/templates/`, `app/static/`, `data/`, `tests/`, `requirements.txt` (fastapi, uvicorn, sqlmodel, jinja2, pydantic-settings, python-dotenv, itsdangerous, openai or anthropic, pytest, pytest-asyncio, httpx, hypothesis), `.env.example`
     - Implement `app/config.py` with pydantic-settings: `REPLY_MODE` (default `scripted`), LLM provider, API key (optional), timeout, max response length, cookie secret, default speed multiplier. Stop startup with an error naming any missing required value
@@ -30,7 +30,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Add `create_db_and_tables()` for startup
     - _Requirements: 12.1, 12.2, 12.3, 6.6, 2.7, 14.4_
 
-  - [-] 1.3 [Shared] Add service interface stubs and empty router modules
+  - [x] 1.3 [Shared] Add service interface stubs and empty router modules
     - `app/services/matchmaking.py`: `get_feed(user, limit)`, `swipe(user, bot, direction) -> SwipeResult`, `get_matches(user)` raising `NotImplementedError`. `swipe` is documented to call `bot_chat.on_match(match)` when a match is created
     - `app/services/bot_chat.py`: `on_match(match)` (init Conversation_State, opener) and `handle_user_message(match, text) -> list[BotAction]` as stubs
     - `app/services/reply_generator.py`: `generate_reply(persona, action, conversation_state, history) -> str | None` stub
@@ -43,35 +43,35 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Create `data/personas.json` with three stub personas, one per archetype, each with valid directives and script banks
     - _Requirements: 4.3, 4.4, 4.8_
 
-- [ ] 2. Checkpoint - shared contracts agreed
+- [x] 2. Checkpoint - shared contracts agreed
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 3. Developer A track: app shell
-  - [ ] 3.1 [Dev A] Implement Session service and signed-cookie identity
+  - [x] 3.1 [Dev A] Implement Session service and signed-cookie identity
     - `app/services/session.py`: `create_session(profile)` with unique Join_Code, status `open`, default speed multiplier, creator role; `join_session(join_code, profile)` that sets role `partner` and status `active` at exactly two users; reject unknown or full codes without changing data
     - `app/services/auth.py`: signed cookie (itsdangerous) issue and a `current_user` dependency, no password
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.7_
 
-  - [ ] 3.2 [Dev A] Implement Profile service
+  - [x] 3.2 [Dev A] Implement Profile service
     - `app/services/profile.py`: create, read, update profile as columns on User; optional interests and avatar; reject age below 18; age is display only
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.8_
 
-  - [ ] 3.3 [Dev A] Implement gender-only feed and instant swipe
+  - [x] 3.3 [Dev A] Implement gender-only feed and instant swipe
     - In `app/services/matchmaking.py`: `get_feed` filters on gender fit in both directions, excludes Bots with an existing Match, orders with a shuffle seeded from user ID and Session ID, applies the limit, no scoring and no LLM call
     - `swipe`: pass creates `passed`; like with `likes_back` true creates `matched` with `matched_at` in the same request and calls `bot_chat.on_match`; like with `likes_back` false creates `liked`; reject repeat swipes leaving the row unchanged; `get_matches` returns `matched` rows
     - Feed stays available while the Session is `open`
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 2.8, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.10, 3.8_
 
-  - [ ] 3.4 [Dev A] Implement client-safe serializers
+  - [x] 3.4 [Dev A] Implement client-safe serializers
     - `app/serializers.py`: expose Bots only as display name, age, bio, avatar, interests; expose Matches without Conversation_State
     - _Requirements: 11.1, 11.2, 11.4_
 
-  - [ ] 3.5 [Dev A] Implement REST routers
+  - [x] 3.5 [Dev A] Implement REST routers
     - `POST /sessions`, `POST /sessions/join`, `GET/PUT /profile`, `GET /feed`, `POST /swipes`, `GET /matches`
     - Use `current_user`; restrict Match access to its owner; return clear errors for bad codes and invalid profiles
     - _Requirements: 1.2, 2.3, 2.4, 3.3, 3.4, 3.5, 5.4, 6.7, 11.3, 13.5_
 
-  - [ ] 3.6 [Dev A] Build onboarding, swipe feed, match screen, and matches list pages
+  - [x] 3.6 [Dev A] Build onboarding, swipe feed, match screen, and matches list pages
     - `app/templates/base.html` (nav, HTMX served from `app/static/`), onboarding with 18+ confirmation and simulated-AI acknowledgement, join-code display, one-card feed with like and pass via HTMX, "It's a match!" screen that opens the Match chat, no indication on a non-match, matches list
     - Page routes in `routers/pages.py`; redirect to onboarding without a valid cookie
     - _Requirements: 3.6, 5.6, 5.7, 6.1, 6.3, 6.9, 13.1, 13.2, 13.3, 13.5_
@@ -80,7 +80,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - `app/templates/chat.html` and route in `routers/pages.py`: message list, input, typing indicator slot, Moment markers, "Delivered" and "Read" status display for ghosted Matches, share-excerpt control, history load on page open. No WebSocket logic yet (added in 5.1)
     - _Requirements: 8.3, 8.8, 12.7, 13.1, 11.4_
 
-  - [ ] 3.8 [Dev A] Implement partner chat backend
+  - [x] 3.8 [Dev A] Implement partner chat backend
     - `app/ws/partner_hub.py` (connections keyed by user ID) and `routers/partner.py`: `/ws/partner`, `GET /partner/history` (time ordered), `POST /partner/share-excerpt`
     - Store with channel `partner` and Session ID; deliver only to the other Real_User; reject when the Session has fewer than two users, for empty or over-500-character text, and for excerpts from a Match the user does not own
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.6, 10.7, 10.8, 10.9, 12.2_
@@ -114,42 +114,42 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - _Requirements: 1.1, 2.3, 2.4, 2.8, 3.5, 6.5_
 
 - [ ] 4. Developer B track: bots
-  - [ ] 4.1 [Dev B] Write the persona bank
+  - [x] 4.1 [Dev B] Write the persona bank
     - Expand `data/personas.json` to about 36 personas, 12 per archetype, mixed genders so every looking-for combination has candidates of each type
     - Each has directive values (reply delay, ghosting trigger turn, money-request trigger turn) and a Script_Bank with several lines per key its archetype uses; profile quality matches the archetype (great, medium, generic); lines are short, in voice, never say the Bot is an AI, and money-ask lines are text only
     - _Requirements: 4.3, 4.4, 4.9, 4.10, 8.6_
 
-  - [ ] 4.2 [Dev B] Implement the persona seeder with validation
+  - [x] 4.2 [Dev B] Implement the persona seeder with validation
     - `app/services/seeder.py`: validate and upsert personas as Bot rows (kind `bot`, `session_id` empty) keyed by a stable identifier, store `script_bank` and `agentic_directive` as JSON
     - Reject age below 18, missing required Script_Bank keys per archetype, and lines empty after trimming or over 500 characters; on a missing file or invalid persona, stop startup with an error naming the file or persona
     - _Requirements: 4.1, 4.2, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10_
 
-  - [ ] 4.3 [Dev B] Implement the Behavior Director
+  - [x] 4.3 [Dev B] Implement the Behavior Director
     - `app/services/behavior.py`: pure function of (agentic directive, Conversation_State, user message) returning Directive_Action (reply warmly, reply enthusiastically, one word or stock line, ask for money, stop replying), delay, reply or not, and tone directive
     - Ghoster stops at its trigger turn; Catfish asks for money at its trigger turn and on every later reply; Dry Texter uses the stock action from the first message
     - Interest_level heuristic from message length and question count; turn_count increment
     - _Requirements: 7.4, 7.5, 7.6, 8.1, 8.4, 8.5, 8.7_
 
-  - [ ] 4.4 [Dev B] Implement the Reply Generator in scripted mode
+  - [x] 4.4 [Dev B] Implement the Reply Generator in scripted mode
     - `app/services/reply_generator.py`: pick a line from the Bot's own Script_Bank for the action with no LLM call; deterministic by Bot, action, and state; Catfish and Ghoster skip lines already sent and restart from the first line when all are used; Dry Texter repeats its stock line; use `fallback` when the key is missing; return no text for stop replying
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.9, 8.7_
 
-  - [ ] 4.5 [Dev B] Implement the LLM client and prompt builder
+  - [x] 4.5 [Dev B] Implement the LLM client and prompt builder
     - `app/llm/client.py`: provider interface (OpenAI-compatible or Anthropic via config), timeout, max response length, one retry, failure signal and logging
     - `app/llm/prompts.py`: system prompt from identity, personality, speaking style, user public profile, last 10 messages from the `bot` channel only, tone directive; texting-style, in character, non-explicit, never states it is an AI
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 7.2, 7.7, 10.4_
 
-  - [ ] 4.6 [Dev B] Add llm mode, scripted fallback, and no-key fallback to the Reply Generator
+  - [x] 4.6 [Dev B] Add llm mode, scripted fallback, and no-key fallback to the Reply Generator
     - In `reply_generator.py`: in `llm` mode obtain text from the LLM client; on failure or timeout select a scripted line using the scripted rules
     - Add `effective_reply_mode(settings)` that falls back to `scripted` with a logged warning when the API key is missing
     - _Requirements: 15.7, 15.8, 9.4, 9.7_
 
-  - [ ] 4.7 [Dev B] Implement the Bot Chat Engine
+  - [x] 4.7 [Dev B] Implement the Bot Chat Engine
     - `app/services/bot_chat.py`: `on_match` initializes Conversation_State from the directive and returns the opener when the archetype opens first; `handle_user_message` stores the `bot` message, updates state, calls the Behavior Director then the Reply Generator, and returns actions with delays
     - Set `ghosted` and create the `ghosted` Moment at the ghosting trigger; set `money_requested`, send a `money_ask` line, and create the `money_requested` Moment; create no Bot Messages on a ghosted Match; at most one Moment per type per Match; exclude Partner_Chat messages from history
     - _Requirements: 6.8, 7.1, 7.6, 7.8, 8.1, 8.2, 8.4, 8.5, 8.6, 8.9, 10.4_
 
-  - [ ] 4.8 [Dev B] Implement the bot chat WebSocket and history endpoint
+  - [x] 4.8 [Dev B] Implement the bot chat WebSocket and history endpoint
     - `app/ws/hub.py` (connections by user ID), `app/ws/bot_chat.py`, and `routers/bot_chat_ws.py`: `/ws/bot-chat/{match_id}` and `GET /matches/{id}/messages`
     - Reject empty and over-500-character messages and messages for a Match the user does not own; send a typing indicator, then deliver the reply after the decided delay times the Session Speed_Multiplier using asyncio tasks
     - _Requirements: 7.1, 7.3, 7.9, 7.10, 7.11, 11.3, 12.7_

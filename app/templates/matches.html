@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Matches - SoulMatch{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Your matches</h1>
+  {% if matches %}
+  <ul class="match-list">
+    {% for m in matches %}
+    <li>
+      <a href="/chat/{{ m.id }}">
+        <span class="avatar small">{% if m.bot.avatar %}{{ m.bot.avatar }}{% else %}{{ m.bot.display_name[:1] }}{% endif %}</span>
+        <span>{{ m.bot.display_name }}, {{ m.bot.age }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No matches yet. Keep swiping!</p>
+  <a class="btn primary" href="/browse">Discover</a>
+  {% endif %}
+</section>
+{% endblock %}

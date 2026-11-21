@@ -1,0 +1,22 @@
+{% if card %}
+<article class="card">
+  <div class="avatar">{% if card.avatar %}{{ card.avatar }}{% else %}{{ card.display_name[:1] }}{% endif %}</div>
+  <h2>{{ card.display_name }}, {{ card.age }}</h2>
+  <p>{{ card.bio }}</p>
+  {% if card.interests %}
+  <ul class="tags">{% for i in card.interests %}<li>{{ i }}</li>{% endfor %}</ul>
+  {% endif %}
+  <div class="actions">
+    <button class="btn pass" hx-post="/browse/swipe" hx-vals='{"bot_id": {{ card.id }}, "direction": "pass"}'
+            hx-target="#card-area" hx-swap="innerHTML">Pass</button>
+    <button class="btn like" hx-post="/browse/swipe" hx-vals='{"bot_id": {{ card.id }}, "direction": "like"}'
+            hx-target="#card-area" hx-swap="innerHTML">Like</button>
+  </div>
+</article>
+{% else %}
+<div class="center">
+  <h2>No more profiles for now</h2>
+  <p class="muted">Check your matches, or come back later.</p>
+  <a class="btn primary" href="/my-matches">See matches</a>
+</div>
+{% endif %}

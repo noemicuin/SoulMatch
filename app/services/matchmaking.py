@@ -1,8 +1,25 @@
 """Matchmaking service (owned by Dev A): gender-only feed, instant swipe, matches."""
+import logging
+import random
+from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Iterator, Optional
 
-from app.models import Match, User
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Session as DBSession
+from sqlmodel import select
+
+from app.models import Match, User, get_engine
 from app.services import bot_chat
+
+logger = logging.getLogger(__name__)
+
+DIRECTIONS = ("like", "pass")
+
+
+class SwipeError(ValueError):
+    """Rejected swipe; carries a user-facing message. No data was changed."""
 
 
 @dataclass
@@ -11,18 +28,90 @@ class SwipeResult:
     match: Match | None = None
 
 
-def get_feed(user: User, limit: int) -> list[User]:
+@contextmanager
+def _db(db: Optional[DBSession]) -> Iterator[DBSession]:
+    if db is not None:
+        yield db
+    else:
+        with DBSession(get_engine(), expire_on_commit=False) as own:
+            yield own
+
+
+def get_feed(user: User, limit: int, db: Optional[DBSession] = None) -> list[User]:
     """Bot users that fit `user` by gender in both directions, excluding Bots with an
     existing Match, in a stable shuffle seeded from user ID and Session ID."""
-    raise NotImplementedError
+    if limit <= 0:
+        return []
+    with _db(db) as s:
+        matched_bot_ids = select(Match.bot_id).where(Match.user_id == user.id)
+        candidates = list(
+            s.exec(
+                select(User)
+                .where(
+                    User.kind == "bot",
+                    User.gender == user.looking_for,
+                    User.looking_for == user.gender,
+                    User.id.not_in(matched_bot_ids),
+                )
+                .order_by(User.id)
+            ).all()
+        )
+    random.Random(f"{user.id}:{user.session_id}").shuffle(candidates)
+    return candidates[:limit]
 
 
-def swipe(user: User, bot: User, direction: str) -> SwipeResult:
+def swipe(user: User, bot: User, direction: str, db: Optional[DBSession] = None) -> SwipeResult:
     """Record a swipe ("like" or "pass"). When a like creates a `matched` Match, this
-    MUST call `bot_chat.on_match(match)` in the same request. Repeat swipes are rejected."""
-    raise NotImplementedError
+    calls `bot_chat.on_match(match)` in the same request. Repeat swipes are rejected."""
+    if direction not in DIRECTIONS:
+        raise SwipeError("Direction must be 'like' or 'pass'.")
+    if bot is None or bot.kind != "bot" or bot.id is None:
+        raise SwipeError("Unknown profile.")
+    with _db(db) as s:
+        existing = s.exec(
+            select(Match).where(Match.user_id == user.id, Match.bot_id == bot.id)
+        ).first()
+        if existing is not None:
+            raise SwipeError("You have already swiped on this profile.")
+
+        now = datetime.now(timezone.utc)
+        match = Match(
+            session_id=user.session_id,
+            user_id=user.id,
+            bot_id=bot.id,
+            status="passed",
+            swiped_at=now,
+        )
+        if direction == "like":
+            if bot.likes_back:
+                match.status = "matched"
+                match.matched_at = now
+            else:
+                match.status = "liked"
+        s.add(match)
+        try:
+            s.commit()
+        except IntegrityError:
+            s.rollback()
+            raise SwipeError("You have already swiped on this profile.")
+        s.refresh(match)
+
+        if match.status == "matched":
+            try:
+                bot_chat.on_match(match)
+            except NotImplementedError:
+                logger.warning("bot_chat.on_match not implemented yet; match %s has no opener", match.id)
+            return SwipeResult(matched=True, match=match)
+        return SwipeResult(matched=False, match=match)
 
 
-def get_matches(user: User) -> list[Match]:
+def get_matches(user: User, db: Optional[DBSession] = None) -> list[Match]:
     """Matches with status `matched` owned by `user`."""
-    raise NotImplementedError
+    with _db(db) as s:
+        return list(
+            s.exec(
+                select(Match)
+                .where(Match.user_id == user.id, Match.status == "matched")
+                .order_by(Match.matched_at, Match.id)
+            ).all()
+        )

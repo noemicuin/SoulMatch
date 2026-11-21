@@ -1,7 +1,34 @@
-"""Bot Chat Engine (owned by Dev B)."""
-from dataclasses import dataclass
+"""Bot Chat Engine (owned by Dev B).
 
-from app.models import Match
+Glue between the Behavior Director (what to do), the Reply Generator (what to say) and
+the database. It never touches a WebSocket: it returns ``BotAction`` lists that the
+WebSocket layer delivers.
+
+Scheduling: a bot reply is stored immediately with ``created_at`` set to the moment it is
+due (now + decided delay / session speed multiplier). Chat history is ordered by
+``created_at`` and a reply that is not due yet is simply in the future, so it survives a
+restart (see ``Message.created_at`` use in overdue-reply recovery, task 4.9).
+Partner_Chat messages are never read here: history is limited to ``channel == "bot"``.
+"""
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Iterator, Optional
+
+from sqlmodel import Session as DBSession
+from sqlmodel import select
+
+from app.models import Match, Message, Session as CoupleSession, User, get_engine
+from app.services import behavior, reply_generator
+
+BOT_CHANNEL = "bot"
+EVENT_CHANNEL = "event"
+MOMENT_GHOSTED = "ghosted"
+MOMENT_MONEY = "money_requested"
+
+INITIAL_MOOD = "neutral"
+INITIAL_INTEREST = 50.0
+HISTORY_LIMIT = 50
 
 
 @dataclass
@@ -9,16 +36,178 @@ class BotAction:
     """One bot-side outcome: a message, typing indicator, delivery status or Moment."""
     kind: str  # message | typing | delivered | read | moment
     text: str | None = None
-    delay_seconds: float = 0.0
+    delay_seconds: float = 0.0  # real seconds to wait before delivering (already scaled)
     moment_type: str | None = None
+    message_id: int | None = None
 
 
-def on_match(match: Match) -> list[BotAction]:
-    """Initialise Conversation_State on the Match and schedule the persona's opener."""
-    raise NotImplementedError
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
-def handle_user_message(match: Match, text: str) -> list[BotAction]:
-    """Process a user message: Behavior Director picks the action, Reply Generator
-    supplies the text. Returns the actions to deliver."""
-    raise NotImplementedError
+@contextmanager
+def _db(db: Optional[DBSession]) -> Iterator[DBSession]:
+    if db is not None:
+        yield db
+    else:
+        with DBSession(get_engine(), expire_on_commit=False) as own:
+            yield own
+
+
+def _speed(s: DBSession, match: Match) -> float:
+    sess = s.get(CoupleSession, match.session_id)
+    value = float(sess.speed_multiplier) if sess and sess.speed_multiplier else 1.0
+    return value if value > 0 else 1.0
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def _history(s: DBSession, match_id: int) -> list[Message]:
+    rows = s.exec(
+        select(Message)
+        .where(Message.match_id == match_id, Message.channel == BOT_CHANNEL)
+        .order_by(Message.created_at, Message.id)
+    ).all()
+    return list(rows)[-HISTORY_LIMIT:]
+
+
+def _state(match: Match) -> dict:
+    return {
+        "mood": match.mood,
+        "interest_level": match.interest_level if match.interest_level is not None else INITIAL_INTEREST,
+        "turn_count": match.turn_count or 0,
+        "ghosted": bool(match.ghosted),
+        "money_requested": bool(match.money_requested),
+    }
+
+
+def _directive(bot: User) -> dict:
+    d = dict(bot.agentic_directive or {})
+    if bot.archetype:
+        d["archetype"] = bot.archetype
+    return d
+
+
+def _interest_after(current: float, text: str) -> float:
+    """Heuristic: longer messages and questions raise interest, very short ones lower it."""
+    length = len(text.strip())
+    delta = min(length // 20, 5) + 3 * min(text.count("?"), 2)
+    if length < 5:
+        delta -= 3
+    return float(max(0, min(100, current + delta)))
+
+
+def _add_moment(s: DBSession, match: Match, moment_type: str, text: str) -> bool:
+    """Create a Moment unless this Match already has one of that type."""
+    existing = s.exec(
+        select(Message).where(
+            Message.match_id == match.id,
+            Message.channel == EVENT_CHANNEL,
+            Message.moment_type == moment_type,
+        )
+    ).first()
+    if existing:
+        return False
+    s.add(Message(channel=EVENT_CHANNEL, sender_id=None, match_id=match.id,
+                  session_id=match.session_id, text=text, moment_type=moment_type))
+    return True
+
+
+_MOMENT_TEXT = {
+    MOMENT_GHOSTED: "You've been ghosted.",
+    MOMENT_MONEY: "They asked you for money.",
+}
+
+
+def _sync(target: Match, source: Match) -> None:
+    for name in ("mood", "interest_level", "turn_count", "ghosted", "money_requested",
+                 "last_user_message_at"):
+        setattr(target, name, getattr(source, name))
+
+
+def on_match(match: Match, db: Optional[DBSession] = None) -> list[BotAction]:
+    """Initialise Conversation_State on the Match and store the persona's opener."""
+    with _db(db) as s:
+        row = s.get(Match, match.id)
+        bot = s.get(User, row.bot_id)
+        if row.turn_count is None:
+            row.mood = INITIAL_MOOD
+            row.interest_level = INITIAL_INTEREST
+            row.turn_count = 0
+            row.ghosted = False
+            row.money_requested = False
+            s.add(row)
+        actions: list[BotAction] = []
+        if not _history(s, row.id):  # opener only once
+            text = reply_generator.generate_reply(bot, "opener", _state(row), [])
+            if text:
+                msg = Message(channel=BOT_CHANNEL, sender_id=bot.id, match_id=row.id,
+                              session_id=row.session_id, text=text)
+                s.add(msg)
+                s.flush()
+                actions.append(BotAction("message", text=text, delay_seconds=0.0, message_id=msg.id))
+        s.commit()
+        if row is not match:
+            _sync(match, row)
+        return actions
+
+
+def handle_user_message(match: Match, text: str, db: Optional[DBSession] = None) -> list[BotAction]:
+    """Process a user message: store it, update state, let the Behavior Director pick the
+    action and the Reply Generator supply text. Returns the actions to deliver."""
+    with _db(db) as s:
+        row = s.get(Match, match.id)
+        bot = s.get(User, row.bot_id)
+        now = _now()
+
+        if row.turn_count is None:  # defensive: chat without on_match
+            row.mood, row.interest_level = INITIAL_MOOD, INITIAL_INTEREST
+            row.turn_count, row.ghosted, row.money_requested = 0, False, False
+
+        s.add(Message(channel=BOT_CHANNEL, sender_id=row.user_id, match_id=row.id,
+                      session_id=row.session_id, text=text, created_at=now))
+        row.turn_count = (row.turn_count or 0) + 1
+        row.interest_level = _interest_after(
+            row.interest_level if row.interest_level is not None else INITIAL_INTEREST, text)
+        row.last_user_message_at = now
+        s.add(row)
+
+        decision = behavior.decide(_directive(bot), _state(row), text)
+        speed = _speed(s, row)
+        wait = max(0.0, decision.delay_seconds) / speed
+        actions: list[BotAction] = []
+
+        if not decision.reply:
+            first_time = not row.ghosted
+            row.ghosted = True
+            actions += [BotAction("delivered"), BotAction("read", delay_seconds=wait)]
+            if first_time and _add_moment(s, row, MOMENT_GHOSTED, _MOMENT_TEXT[MOMENT_GHOSTED]):
+                actions.append(BotAction("moment", moment_type=MOMENT_GHOSTED,
+                                         text=_MOMENT_TEXT[MOMENT_GHOSTED]))
+            s.commit()
+            if row is not match:
+                _sync(match, row)
+            return actions
+
+        history = _history(s, row.id)
+        reply = reply_generator.generate_reply(bot, decision.action, _state(row), history)
+        if reply:
+            due = now + timedelta(seconds=wait)
+            msg = Message(channel=BOT_CHANNEL, sender_id=bot.id, match_id=row.id,
+                          session_id=row.session_id, text=reply, created_at=due)
+            s.add(msg)
+            s.flush()
+            actions.append(BotAction("typing"))
+            actions.append(BotAction("message", text=reply, delay_seconds=wait, message_id=msg.id))
+            if decision.ask_for_money:
+                row.money_requested = True
+                if _add_moment(s, row, MOMENT_MONEY, _MOMENT_TEXT[MOMENT_MONEY]):
+                    actions.append(BotAction("moment", moment_type=MOMENT_MONEY,
+                                             text=_MOMENT_TEXT[MOMENT_MONEY], delay_seconds=wait))
+        s.add(row)
+        s.commit()
+        if row is not match:
+            _sync(match, row)
+        return actions

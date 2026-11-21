@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Your session - SoulMatch{% endblock %}
+{% block content %}
+<section class="panel center">
+  <h1>Hi, {{ user.display_name }}!</h1>
+  <p class="muted">Share this join code with your partner so they can join your session.</p>
+  <p class="join-code" aria-label="Join code">{{ join_code }}</p>
+  <p class="muted">Session status: {{ status }}</p>
+  <a class="btn primary" href="/browse">Start swiping</a>
+</section>
+{% endblock %}

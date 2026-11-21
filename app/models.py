@@ -57,7 +57,7 @@ class User(SQLModel, table=True):
     persona_id: Optional[str] = Field(default=None, unique=True, index=True)  # stable seed id
     personality: Optional[str] = Field(default=None)
     speaking_style: Optional[str] = Field(default=None)
-    archetype: Optional[str] = Field(default=None)  # catfish | ghoster | dry_texter
+    archetype: Optional[str] = Field(default=None)  # Catfish | Ghoster | Dry_Texter (same strings as persona_schema.Archetype values)
     likes_back: Optional[bool] = Field(default=None)
     agentic_directive: Optional[dict[str, Any]] = Field(default=None, sa_column=Column(JSON, nullable=True))
     script_bank: Optional[dict[str, list[str]]] = Field(default=None, sa_column=Column(JSON, nullable=True))

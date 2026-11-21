@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Welcome - SoulMatch{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Find your match, together</h1>
+  <p class="muted">Start a couple session, or join your partner's with their code.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/onboarding" class="stack">
+    <fieldset class="choice">
+      <label><input type="radio" name="mode" value="create" {% if form.mode != 'join' %}checked{% endif %}> Start a session</label>
+      <label><input type="radio" name="mode" value="join" {% if form.mode == 'join' %}checked{% endif %}> Join with a code</label>
+    </fieldset>
+    <label>Join code (only if joining)
+      <input name="join_code" value="{{ form.join_code or '' }}" maxlength="12" autocomplete="off">
+    </label>
+    <label>Display name
+      <input name="display_name" value="{{ form.display_name or '' }}" maxlength="50" required>
+    </label>
+    <label>Age
+      <input name="age" type="number" min="18" max="120" value="{{ form.age or '' }}" required>
+    </label>
+    <label>I am
+      <select name="gender" required>
+        <option value="">Choose...</option>
+        <option value="male" {% if form.gender == 'male' %}selected{% endif %}>Male</option>
+        <option value="female" {% if form.gender == 'female' %}selected{% endif %}>Female</option>
+      </select>
+    </label>
+    <label>Looking for
+      <select name="looking_for" required>
+        <option value="">Choose...</option>
+        <option value="male" {% if form.looking_for == 'male' %}selected{% endif %}>Male</option>
+        <option value="female" {% if form.looking_for == 'female' %}selected{% endif %}>Female</option>
+      </select>
+    </label>
+    <label>Bio
+      <textarea name="bio" rows="3" maxlength="500">{{ form.bio or '' }}</textarea>
+    </label>
+    <label>Interests (comma separated)
+      <input name="interests" value="{{ form.interests or '' }}">
+    </label>
+    <label class="check"><input type="checkbox" name="confirm_18" value="1" {% if form.confirm_18 %}checked{% endif %}>
+      I confirm that I am 18 or older.</label>
+    <label class="check"><input type="checkbox" name="confirm_ai" value="1" {% if form.confirm_ai %}checked{% endif %}>
+      I understand that all matches are simulated AI personas.</label>
+    <button class="btn primary" type="submit">Continue</button>
+  </form>
+</section>
+{% endblock %}

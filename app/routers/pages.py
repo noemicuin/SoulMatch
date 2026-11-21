@@ -1,4 +1,156 @@
-"""pages routes."""
-from fastapi import APIRouter
+"""HTML pages: onboarding, swipe feed (HTMX fragments), match screen, matches list.
+
+Pages call the services directly. Pages that need a signed-in user redirect to
+the onboarding page when the signed cookie is missing or invalid.
+"""
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+from sqlmodel import Session as DBSession
+
+from app.models import Session, User
+from app.serializers import serialize_bot, serialize_match
+from app.services import matchmaking
+from app.services import session as session_service
+from app.services.auth import COOKIE_NAME, current_user, get_db, issue_cookie, read_user_id
+from app.services.profile import ProfileValidationError, validate_profile
 
 router = APIRouter()
+
+templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent.parent / "templates"))
+templates.env.autoescape = True
+
+ONBOARDING_URL = "/onboarding"
+
+
+def page_user(request: Request, db: DBSession = Depends(get_db)) -> User:
+    """Like `current_user`, but redirects to onboarding instead of returning 401."""
+    user_id = read_user_id(request.cookies.get(COOKIE_NAME))
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None or user.kind != "real":
+        raise HTTPException(status_code=303, headers={"Location": ONBOARDING_URL})
+    return user
+
+
+def _render(request: Request, name: str, status_code: int = 200, **context) -> HTMLResponse:
+    return templates.TemplateResponse(request, name, context, status_code=status_code)
+
+
+def _next_card(user: User, db: DBSession) -> Optional[dict]:
+    cards = matchmaking.get_feed(user, 1, db=db)
+    return serialize_bot(cards[0]) if cards else None
+
+
+# ---------------------------------------------------------------- onboarding
+
+@router.get("/", response_class=HTMLResponse)
+def home(request: Request, db: DBSession = Depends(get_db)):
+    user_id = read_user_id(request.cookies.get(COOKIE_NAME))
+    user = db.get(User, user_id) if user_id is not None else None
+    if user is None or user.kind != "real":
+        return RedirectResponse(ONBOARDING_URL, status_code=303)
+    return RedirectResponse("/browse", status_code=303)
+
+
+@router.get("/onboarding", response_class=HTMLResponse)
+def onboarding_page(request: Request):
+    return _render(request, "onboarding.html", form={}, error=None, nav=False)
+
+
+@router.post("/onboarding", response_class=HTMLResponse)
+async def onboarding_submit(
+    request: Request,
+    mode: str = Form("create"),
+    join_code: str = Form(""),
+    display_name: str = Form(""),
+    age: str = Form(""),
+    gender: str = Form(""),
+    looking_for: str = Form(""),
+    bio: str = Form(""),
+    interests: str = Form(""),
+    confirm_18: Optional[str] = Form(None),
+    confirm_ai: Optional[str] = Form(None),
+    db: DBSession = Depends(get_db),
+):
+    form = {
+        "mode": mode, "join_code": join_code, "display_name": display_name, "age": age,
+        "gender": gender, "looking_for": looking_for, "bio": bio, "interests": interests,
+        "confirm_18": bool(confirm_18), "confirm_ai": bool(confirm_ai),
+    }
+
+    def fail(message: str):
+        return _render(request, "onboarding.html", status_code=422, form=form, error=message, nav=False)
+
+    if not confirm_18:
+        return fail("Please confirm that you are 18 or older.")
+    if not confirm_ai:
+        return fail("Please acknowledge that all matches are simulated AI personas.")
+    raw = {
+        "display_name": display_name, "age": age, "gender": gender, "looking_for": looking_for,
+        "bio": bio, "interests": [i.strip() for i in interests.split(",") if i.strip()],
+    }
+    try:
+        profile = validate_profile(raw)
+        if mode == "join":
+            if not join_code.strip():
+                return fail("Enter the join code from your partner.")
+            _, user = session_service.join_session(join_code, profile, db=db)
+        else:
+            _, user = session_service.create_session(profile, db=db)
+    except session_service.SessionError as exc:
+        return fail(str(exc))
+    except ProfileValidationError as exc:
+        return fail(str(exc))
+    response = RedirectResponse("/welcome", status_code=303)
+    issue_cookie(response, user.id)
+    return response
+
+
+@router.get("/welcome", response_class=HTMLResponse)
+def welcome_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
+    session = db.get(Session, user.session_id)
+    return _render(
+        request, "welcome.html", user=user, join_code=session.join_code if session else "",
+        status=session.status if session else "open", nav=True,
+    )
+
+
+# ---------------------------------------------------------------------- feed
+
+@router.get("/browse", response_class=HTMLResponse)
+def browse_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
+    return _render(request, "feed.html", card=_next_card(user, db), nav=True)
+
+
+@router.post("/browse/swipe", response_class=HTMLResponse)
+def swipe_action(
+    request: Request,
+    bot_id: int = Form(...),
+    direction: str = Form(...),
+    user: User = Depends(page_user),
+    db: DBSession = Depends(get_db),
+):
+    """HTMX fragment: the match screen on a match, otherwise just the next card."""
+    bot = db.get(User, bot_id)
+    if bot is not None and bot.kind == "bot":
+        try:
+            result = matchmaking.swipe(user, bot, direction, db=db)
+        except matchmaking.SwipeError:
+            result = None  # repeat or invalid swipe: show the next card without comment
+        if result is not None and result.matched and result.match is not None:
+            return _render(
+                request, "_match_screen.html", match=serialize_match(result.match, bot),
+                bot=serialize_bot(bot),
+            )
+    return _render(request, "_card.html", card=_next_card(user, db))
+
+
+# ------------------------------------------------------------------- matches
+
+@router.get("/my-matches", response_class=HTMLResponse)
+def matches_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
+    items = [serialize_match(m, db.get(User, m.bot_id)) for m in matchmaking.get_matches(user, db=db)]
+    return _render(request, "matches.html", matches=items, nav=True)

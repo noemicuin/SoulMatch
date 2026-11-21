@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SoulMatch{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/htmx.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">SoulMatch</a>
+    {% if nav %}
+    <nav>
+      <a href="/browse">Discover</a>
+      <a href="/my-matches">Matches</a>
+      <a href="/welcome">Join code</a>
+    </nav>
+    {% endif %}
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footnote">All matches are simulated AI personas.</footer>
+</body>
+</html>

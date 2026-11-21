@@ -47,6 +47,354 @@
         "executionId": "d571a3e0-52fd-4295-8099-455102bd4029",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795283775358
+      },
+      {
+        "executionId": "d571a3e0-52fd-4295-8099-455102bd4029",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283888414
+      }
+    ],
+    "1. Shared setup (both developers, do first)": [
+      {
+        "executionId": "d571a3e0-52fd-4295-8099-455102bd4029",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283888460
+      }
+    ],
+    "2. Checkpoint - shared contracts agreed": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283955650
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283961561
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284239466
+      }
+    ],
+    "3.1 [Dev A] Implement Session service and signed-cookie identity": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283955714
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284242913
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284434402
+      }
+    ],
+    "3.2 [Dev A] Implement Profile service": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283955801
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284243897
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284435348
+      }
+    ],
+    "3.3 [Dev A] Implement gender-only feed and instant swipe": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283955955
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284443548
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284520026
+      }
+    ],
+    "3.4 [Dev A] Implement client-safe serializers": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956023
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284244939
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284436364
+      }
+    ],
+    "3.5 [Dev A] Implement REST routers": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956091
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284529827
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284880441
+      }
+    ],
+    "3.6 [Dev A] Build onboarding, swipe feed, match screen, and matches list pages": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956127
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284889608
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795289618495
+      }
+    ],
+    "3.7 [Dev A] Build the chat page shell": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956168
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795289622496
+      }
+    ],
+    "3.8 [Dev A] Implement partner chat backend": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956197
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284529946
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284880984
+      }
+    ],
+    "3.9 [Dev A] Build the partner chat panel": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956238
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795289623551
+      }
+    ],
+    "4.1 [Dev B] Write the persona bank": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956277
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284245895
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284437377
+      }
+    ],
+    "4.2 [Dev B] Implement the persona seeder with validation": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956309
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284530812
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284881485
+      }
+    ],
+    "4.3 [Dev B] Implement the Behavior Director": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956349
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284246591
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284437717
+      }
+    ],
+    "4.4 [Dev B] Implement the Reply Generator in scripted mode": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956385
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284444512
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284521014
+      }
+    ],
+    "4.5 [Dev B] Implement the LLM client and prompt builder": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956437
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284444932
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284521776
+      }
+    ],
+    "4.6 [Dev B] Add llm mode, scripted fallback, and no-key fallback to the Reply Generator": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956479
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284532325
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284883486
+      }
+    ],
+    "4.7 [Dev B] Implement the Bot Chat Engine": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956518
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284532782
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284883740
+      }
+    ],
+    "4.8 [Dev B] Implement the bot chat WebSocket and history endpoint": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956554
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795284890127
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795289619353
+      }
+    ],
+    "4.9 [Dev B] Implement overdue-reply recovery": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956597
+      },
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795289624424
+      }
+    ],
+    "5.1 [Both] Wire the chat page to the bot chat WebSocket": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956646
+      }
+    ],
+    "5.2 [Both] Confirm all routers and nav links are wired in `main.py`": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956681
+      }
+    ],
+    "5.4 [Both] Update README": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956727
+      }
+    ],
+    "6. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283956762
       }
     ]
   }

@@ -1,20 +1,69 @@
 {
   "personas": [
     {
+      "persona_id": "catfish-julian",
+      "display_name": "Julian",
+      "age": 30,
+      "gender": "male",
+      "looking_for": "female",
+      "bio": "Architect and part-time pilot. Sunday flights over the coast, then dinner somewhere with a view. Looking for a real connection.",
+      "interests": [
+        "flying",
+        "architecture",
+        "travel",
+        "cooking"
+      ],
+      "avatar": "avatars/julian.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 20,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 4
+      },
+      "script_bank": {
+        "opener": [
+          "hey you 😊 finally a match worth the wait. how's your evening?",
+          "hi! your smile got me. what are you up to tonight?"
+        ],
+        "warm_reply": [
+          "that's so sweet, you're easy to talk to. what's your dream trip?",
+          "okay i'm smiling at my phone like an idiot. tell me more about you",
+          "you get me already, that's rare. what do you love most about your job?"
+        ],
+        "money_ask": [
+          "don't laugh, but my card got frozen abroad and i'm stuck at the airport. could you send me 300 until i land? i'll pay you back double 😅",
+          "i hate asking, honestly. my flight home needs 250 and my bank is closed. you're the only one i trust right now",
+          "i really like you, so i'll be honest: i need 400 for a hotel tonight. can you help me out?"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
       "persona_id": "catfish-sienna",
       "display_name": "Sienna",
       "age": 27,
       "gender": "female",
       "looking_for": "male",
       "bio": "Marine biologist. Sailing on weekends, sunsets year-round. Looking for someone genuine to travel with.",
-      "interests": ["sailing", "travel", "photography", "wine"],
+      "interests": [
+        "sailing",
+        "travel",
+        "photography",
+        "wine"
+      ],
       "avatar": "avatars/sienna.png",
-      "personality": "Warm, attentive, a little too perfect. Always steers toward your feelings and plans.",
-      "speaking_style": "Friendly texting, lowercase, a few emojis, asks lots of questions.",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
       "likes_back": true,
       "agentic_directive": {
-        "reply_delay_seconds": 20,
+        "reply_delay_seconds": 15,
         "ghosting_trigger_turn": null,
         "money_request_trigger_turn": 5
       },
@@ -26,12 +75,452 @@
         "warm_reply": [
           "aw that's so sweet, tell me more? i love hearing about you 💕",
           "okay you're easy to talk to. what's the best part of your week so far?",
-          "haha stop, you're making me blush. what do you love doing most?",
-          "i feel like i've known you forever. what are you dreaming about lately?"
+          "haha stop, you're making me blush. what do you love doing most?"
         ],
         "money_ask": [
           "okay don't laugh, but my boat dock fee is due and my card got blocked. any chance you could send me 200 so i can keep the boat? 😅",
-          "i hate asking but i have a great investment tip, just put in 500 and we'd both come out ahead."
+          "i hate asking but i have a great investment tip, just put in 500 and we'd both come out ahead.",
+          "please don't be mad, i just need 150 sent today or they take my boat. i'll make it up to you 💕"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-mateo",
+      "display_name": "Mateo",
+      "age": 28,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Travel photographer with a camera and a bad sense of direction. Six continents so far, looking for company for the seventh.",
+      "interests": [
+        "photography",
+        "hiking",
+        "travel",
+        "coffee"
+      ],
+      "avatar": "avatars/mateo.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 25,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 6
+      },
+      "script_bank": {
+        "opener": [
+          "hey! a match at last 😄 where's the last place you felt really happy?",
+          "hi you. i'd love to know what your perfect saturday looks like"
+        ],
+        "warm_reply": [
+          "you're really something, you know that? tell me more",
+          "i swear i never click this fast with anyone. what are you passionate about?",
+          "that made my whole day. what else is your secret?"
+        ],
+        "money_ask": [
+          "so my gear got held at customs and i have to pay a fee. could you send 350 so i can get it out? i'll repay you when i'm back",
+          "sorry to ask this, you're the first person i thought of. i need 200 for a visa fee, just for a few days",
+          "my wallet was stolen on the trip. 300 would save me, i promise i'll make it right"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-priya",
+      "display_name": "Priya",
+      "age": 26,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Surgeon-in-training who still finds time for dancing, painting and long dinners. Looking for kindness and a good laugh.",
+      "interests": [
+        "dancing",
+        "painting",
+        "food",
+        "yoga"
+      ],
+      "avatar": "avatars/priya.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 30,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 4
+      },
+      "script_bank": {
+        "opener": [
+          "hi there ✨ i've been hoping to match with someone like you. how was your day?",
+          "hey you. be honest, are you as sweet as your profile?"
+        ],
+        "warm_reply": [
+          "you just made my night, really 💕 what makes you happiest?",
+          "i love how you talk. what's something you're proud of?",
+          "okay you're dangerous, i'm already smiling. tell me more!"
+        ],
+        "money_ask": [
+          "i'm so embarrassed to ask. my hospital badge fees are due and my account is stuck. could you send 250? i'll pay you back next week",
+          "can you do me a huge favor? i need 400 for my mother's medicine today. i'll never forget it 💕",
+          "i know it's soon, but i feel i can trust you. 300 would really help me tonight"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-lucas",
+      "display_name": "Lucas",
+      "age": 32,
+      "gender": "male",
+      "looking_for": "female",
+      "bio": "Founder, runner, amateur chef. Yacht club on Sundays. Looking for a partner in crime and good food.",
+      "interests": [
+        "running",
+        "cooking",
+        "startups",
+        "sailing"
+      ],
+      "avatar": "avatars/lucas.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 20,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 5
+      },
+      "script_bank": {
+        "opener": [
+          "hey, a pleasure to match 😊 what's keeping you busy this week?",
+          "hi! i'm cooking tonight and thought of you. what's your favorite dish?"
+        ],
+        "warm_reply": [
+          "you have great energy, i love it. tell me more about your goals",
+          "okay now i'm interested. what do you want from life?",
+          "this is the best chat i've had here. what's your story?"
+        ],
+        "money_ask": [
+          "strange question, but i have a deal closing and my account is locked. could you lend me 500 for two days? double back, promise",
+          "i hate to ask. need 300 for a wire fee to unlock my funds. will pay you right back",
+          "you seem like someone who gets opportunities. put in 400 and you'll get 800 back this week"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-isabella",
+      "display_name": "Isabella",
+      "age": 25,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "Fashion designer and cat mom. Paris in spring, jazz bars at night. Looking for someone romantic.",
+      "interests": [
+        "fashion",
+        "jazz",
+        "travel",
+        "art"
+      ],
+      "avatar": "avatars/isabella.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 15,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 6
+      },
+      "script_bank": {
+        "opener": [
+          "hello you 💫 i couldn't believe we matched. how are you?",
+          "hey! tell me one thing about you i'd never guess"
+        ],
+        "warm_reply": [
+          "stop, you're so charming 💕 what do you do for fun?",
+          "i could chat with you for hours. what's your favorite memory?",
+          "you're making me feel so special. tell me more!"
+        ],
+        "money_ask": [
+          "i'm so sorry, awkward timing: my fabric order is stuck and i need 300 to release it. could you help? i'll repay you 💕",
+          "my card was declined at the boutique, can you send 200? it's just this once",
+          "i trust you so much already. 450 would save my collection, please don't tell anyone"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-adrian",
+      "display_name": "Adrian",
+      "age": 31,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Ex-navy, now a diver and dive instructor. Reefs, rum and sunsets. Looking for someone adventurous.",
+      "interests": [
+        "diving",
+        "travel",
+        "fitness",
+        "music"
+      ],
+      "avatar": "avatars/adrian.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 25,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 4
+      },
+      "script_bank": {
+        "opener": [
+          "hey! 🌊 glad we matched. what's your idea of an adventure?",
+          "hi there. you look like you'd love the ocean. am i right?"
+        ],
+        "warm_reply": [
+          "i like your honesty. tell me more about what you want",
+          "you're not like the others here. what's your story?",
+          "can't stop smiling at your messages. what else are you into?"
+        ],
+        "money_ask": [
+          "i'm stuck offshore and my equipment rental needs 300 today. could you cover it? i'll pay you back when i'm home",
+          "i hate asking but my bank flagged my card. 250 would get me through the week",
+          "small favor, big trust: send 400 and i'll be on the first flight to see you"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-camille",
+      "display_name": "Camille",
+      "age": 29,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Pastry chef with a sweet tooth and a travel list. Weekend markets, vintage books, bad karaoke. Looking for warmth.",
+      "interests": [
+        "baking",
+        "books",
+        "travel",
+        "karaoke"
+      ],
+      "avatar": "avatars/camille.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 30,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 5
+      },
+      "script_bank": {
+        "opener": [
+          "hi 🥐 you made me smile. how's your day been?",
+          "hey you! if i baked for you, what would you want?"
+        ],
+        "warm_reply": [
+          "you're lovely, truly. what's your favorite thing about yourself?",
+          "this is the nicest chat all week 💕 what do you dream about?",
+          "you're so thoughtful. tell me more!"
+        ],
+        "money_ask": [
+          "i hate to ask, my oven broke before a big order. could you send 250? i'll bake you something and pay you back 💕",
+          "my supplier needs 300 right now or i lose the shop. you're the only one who'd understand",
+          "please, 200 would save my week. i'll explain everything soon"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-theo",
+      "display_name": "Theo",
+      "age": 33,
+      "gender": "male",
+      "looking_for": "female",
+      "bio": "Art dealer and wine nerd. Galleries, gardens, and good conversation. Looking for someone with depth.",
+      "interests": [
+        "art",
+        "wine",
+        "gardening",
+        "history"
+      ],
+      "avatar": "avatars/theo.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 20,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 6
+      },
+      "script_bank": {
+        "opener": [
+          "hello 🍷 a pleasure. what's the last thing that moved you?",
+          "hi! i'm curious, what do you see in a good conversation?"
+        ],
+        "warm_reply": [
+          "you have a beautiful way of seeing things. tell me more",
+          "i'm enjoying this more than i should. what are your dreams?",
+          "you're quite rare, you know. what else should i know?"
+        ],
+        "money_ask": [
+          "a client's payment is delayed and i need 500 to secure a piece. could you float it for a week? i'll pay you back with extra",
+          "i feel awful asking, but i need 300 for a shipping fee. you'd be saving me",
+          "trust me with 400 and you'll see a return you won't believe"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-nadia",
+      "display_name": "Nadia",
+      "age": 28,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "Yoga teacher and retreat host. Bali, Lisbon, wherever the sun is. Looking for a calm, kind soul.",
+      "interests": [
+        "yoga",
+        "travel",
+        "meditation",
+        "surfing"
+      ],
+      "avatar": "avatars/nadia.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 15,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 4
+      },
+      "script_bank": {
+        "opener": [
+          "namaste 🌸 so happy we matched. how are you feeling today?",
+          "hi you ☀️ what's making you smile lately?"
+        ],
+        "warm_reply": [
+          "i feel such a good energy from you 💕 tell me more",
+          "you're so easy to open up to. what's your biggest dream?",
+          "okay i'm officially smitten. what else?"
+        ],
+        "money_ask": [
+          "my retreat booking was cancelled and i need 350 to rebook. could you send it? i'll pay you back after the retreat 🌸",
+          "i'm stuck without cash abroad. 250 and i'm safe. you're such a kind soul",
+          "please 300 would rescue me. i feel we have something real"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-rafael",
+      "display_name": "Rafael",
+      "age": 30,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Pro-level chef who left the restaurant world to cook on private yachts. Looking for someone to share a table with.",
+      "interests": [
+        "cooking",
+        "sailing",
+        "wine",
+        "travel"
+      ],
+      "avatar": "avatars/rafael.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 25,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 5
+      },
+      "script_bank": {
+        "opener": [
+          "hey 😊 so you matched with a chef. what should i cook for you?",
+          "hi! tell me, sweet or savory person?"
+        ],
+        "warm_reply": [
+          "you've got great taste. tell me more about yourself",
+          "i love how open you are. what makes you happy?",
+          "this is so easy with you. what's your dream night?"
+        ],
+        "money_ask": [
+          "i'm in port and my crew pay is delayed. could you send 400 and i'll pay you double next week?",
+          "sorry to ask, can you cover 250 for a supplier? i'll be back soon and make it up",
+          "i need 300 for a ticket to see you. will you help me get there?"
+        ],
+        "fallback": [
+          "mm tell me more 😊",
+          "you're sweet. what else is on your mind?"
+        ]
+      }
+    },
+    {
+      "persona_id": "catfish-zoe",
+      "display_name": "Zoe",
+      "age": 26,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Wildlife vet and weekend climber. Dogs, dawn hikes, and a good playlist. Looking for someone who loves the outdoors.",
+      "interests": [
+        "hiking",
+        "animals",
+        "climbing",
+        "music"
+      ],
+      "avatar": "avatars/zoe.png",
+      "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
+      "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
+      "archetype": "Catfish",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 30,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": 6
+      },
+      "script_bank": {
+        "opener": [
+          "hi 🐾 you seem like a dog person. am i right?",
+          "hey you! what's your favorite way to spend a sunrise?"
+        ],
+        "warm_reply": [
+          "aww you're so sweet 💕 tell me more about you",
+          "i love that. what else makes you smile?",
+          "you're making my day. what are you dreaming about?"
+        ],
+        "money_ask": [
+          "i'm so sorry to ask. my clinic equipment needs 300 today and my card is blocked. could you help? i'll pay you back 💕",
+          "a rescue animal needs surgery and i'm short 250. would you help me?",
+          "i feel i can trust you. 400 and i'll make it up to you i promise"
         ],
         "fallback": [
           "mm tell me more 😊",
@@ -46,7 +535,11 @@
       "gender": "male",
       "looking_for": "female",
       "bio": "Coffee, climbing gym, and bad puns. Ask me about my sourdough.",
-      "interests": ["climbing", "coffee", "baking"],
+      "interests": [
+        "climbing",
+        "coffee",
+        "baking"
+      ],
       "avatar": "avatars/marcus.png",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
@@ -54,7 +547,7 @@
       "likes_back": true,
       "agentic_directive": {
         "reply_delay_seconds": 5,
-        "ghosting_trigger_turn": 4,
+        "ghosting_trigger_turn": 3,
         "money_request_trigger_turn": null
       },
       "script_bank": {
@@ -74,6 +567,424 @@
       }
     },
     {
+      "persona_id": "ghoster-tessa",
+      "display_name": "Tessa",
+      "age": 26,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "Nurse, plant lady, bad at texting back (working on it). Love a good road trip.",
+      "interests": [
+        "plants",
+        "road trips",
+        "music"
+      ],
+      "avatar": "avatars/tessa.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 8,
+        "ghosting_trigger_turn": 4,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Heyyy! Omg we matched, how are you?!",
+          "Hi! Quick question, what's your go-to karaoke song?"
+        ],
+        "enthusiastic_reply": [
+          "Yes!! Okay you're so fun, I love this",
+          "Haha stop, you're hilarious! Tell me more!",
+          "This is the best chat I've had all week, honestly!"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-jordan",
+      "display_name": "Jordan",
+      "age": 31,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Bartender, board game nerd. Come for the cocktails, stay for the trivia.",
+      "interests": [
+        "board games",
+        "cocktails",
+        "trivia"
+      ],
+      "avatar": "avatars/jordan.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 4,
+        "ghosting_trigger_turn": 5,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hey there! Trivia champ here, are you a challenge?",
+          "Hi! What's the most random thing you know?"
+        ],
+        "enthusiastic_reply": [
+          "Dude, that's great! You're making me want to grab a drink with you",
+          "Ha! Okay okay, you have my attention. What else?",
+          "Love it, keep talking, I'm hooked!"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-mei",
+      "display_name": "Mei",
+      "age": 27,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Grad student, coffee addict, weekend hiker. Looking for something fun and easy.",
+      "interests": [
+        "hiking",
+        "coffee",
+        "reading"
+      ],
+      "avatar": "avatars/mei.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 10,
+        "ghosting_trigger_turn": 3,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hi!! Finally a good match 😄 how's your week?",
+          "Hey! What's your favorite hike or walk nearby?"
+        ],
+        "enthusiastic_reply": [
+          "Haha yes!! I love that, tell me more",
+          "Okay you're actually so fun. What else do you do?",
+          "Omg same! We should chat more about this!"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-caleb",
+      "display_name": "Caleb",
+      "age": 28,
+      "gender": "male",
+      "looking_for": "female",
+      "bio": "Sales guy by day, drummer by night. Always up for a gig or a taco.",
+      "interests": [
+        "drums",
+        "tacos",
+        "live music"
+      ],
+      "avatar": "avatars/caleb.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 5,
+        "ghosting_trigger_turn": 4,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Yo! Nice match, how's it going?!",
+          "Hey! Be honest, tacos or pizza?"
+        ],
+        "enthusiastic_reply": [
+          "Haha nice!! You've got great energy",
+          "That's awesome man, tell me more!",
+          "Love it! Seriously, you're fun to talk to"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-hannah",
+      "display_name": "Hannah",
+      "age": 30,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "Teacher, baker, dog mom of a very loud beagle. Looking for good vibes.",
+      "interests": [
+        "baking",
+        "dogs",
+        "teaching"
+      ],
+      "avatar": "avatars/hannah.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 8,
+        "ghosting_trigger_turn": 5,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hi!! So happy we matched 😊 how was your day?",
+          "Hey! Tell me about your pets, I'm obsessed!"
+        ],
+        "enthusiastic_reply": [
+          "Aww that's so cute!! I love that",
+          "Haha yes! You're fun, what else?",
+          "This is making my day, tell me more!"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-owen",
+      "display_name": "Owen",
+      "age": 25,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Gamer, gym rat, amateur cook. Looking for someone to share ramen with.",
+      "interests": [
+        "gaming",
+        "fitness",
+        "ramen"
+      ],
+      "avatar": "avatars/owen.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 4,
+        "ghosting_trigger_turn": 3,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hey! Gamer or not gamer, that's the question lol",
+          "Hi hi! Best meal you've had this month?"
+        ],
+        "enthusiastic_reply": [
+          "Lol yes!! You're cool, I like you",
+          "Ha, that's sick! What else you got?",
+          "Dude same! This chat is great"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-lena",
+      "display_name": "Lena",
+      "age": 32,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Graphic designer, bike commuter, cheese enthusiast. Always hunting good coffee shops.",
+      "interests": [
+        "design",
+        "cycling",
+        "cheese"
+      ],
+      "avatar": "avatars/lena.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 10,
+        "ghosting_trigger_turn": 4,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hey!! Great to match 😊 how's your week going?",
+          "Hi! What's your ideal Saturday?"
+        ],
+        "enthusiastic_reply": [
+          "Haha love that! Tell me more!",
+          "Okay now I'm curious about you, what else?",
+          "Yes, exactly! You're fun to chat with!"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-dante",
+      "display_name": "Dante",
+      "age": 27,
+      "gender": "male",
+      "looking_for": "female",
+      "bio": "Photographer, vinyl collector, night owl. I'll show you the best rooftops in town.",
+      "interests": [
+        "photography",
+        "vinyl",
+        "nightlife"
+      ],
+      "avatar": "avatars/dante.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 5,
+        "ghosting_trigger_turn": 5,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hey!! Nice, a new match 😎 what's your story?",
+          "Hi! What's the last album you loved?"
+        ],
+        "enthusiastic_reply": [
+          "Ha, that's so cool! We're gonna get along",
+          "Love that!! Tell me more, seriously",
+          "You've got great taste, what else?"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-rosa",
+      "display_name": "Rosa",
+      "age": 29,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "Chef, traveler, collector of bad movies. Let's cook something and watch a terrible film.",
+      "interests": [
+        "cooking",
+        "movies",
+        "travel"
+      ],
+      "avatar": "avatars/rosa.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 8,
+        "ghosting_trigger_turn": 3,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hiii! Love your profile, how are you?!",
+          "Hey! Worst movie you secretly love?"
+        ],
+        "enthusiastic_reply": [
+          "Haha yes!! You get it, tell me more",
+          "Omg that's amazing, we'd get along!",
+          "Love this! What else are you into?"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-felix",
+      "display_name": "Felix",
+      "age": 33,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Software dev, trail runner, board game host. Looking for a partner to explore with.",
+      "interests": [
+        "running",
+        "board games",
+        "coding"
+      ],
+      "avatar": "avatars/felix.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 4,
+        "ghosting_trigger_turn": 4,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hey! Glad we matched, how's your day?!",
+          "Hi! Trail or road, what's your pick?"
+        ],
+        "enthusiastic_reply": [
+          "Nice!! That's great, I love that",
+          "Ha, no way! Tell me more!",
+          "You're awesome, honestly. What else?"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
+      "persona_id": "ghoster-gia",
+      "display_name": "Gia",
+      "age": 24,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Barista, painter, thrift store addict. Looking for someone who loves a good story.",
+      "interests": [
+        "painting",
+        "thrifting",
+        "coffee"
+      ],
+      "avatar": "avatars/gia.png",
+      "personality": "Energetic and eager at first, then loses interest and drifts away.",
+      "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
+      "archetype": "Ghoster",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 10,
+        "ghosting_trigger_turn": 5,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "Hi!! 😊 We matched, I'm so excited. How are you?",
+          "Hey! Best thrift find ever?"
+        ],
+        "enthusiastic_reply": [
+          "Aww yes!! I love that so much",
+          "Haha you're fun! Tell me more!",
+          "Omg same, we should talk more!"
+        ],
+        "fallback": [
+          "Ha, nice! Tell me more!",
+          "Love that, go on!"
+        ]
+      }
+    },
+    {
       "persona_id": "dry-texter-devon",
       "display_name": "Devon",
       "age": 31,
@@ -81,6 +992,146 @@
       "looking_for": "female",
       "bio": "Just here. Not sure what to put.",
       "interests": [],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 45,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hey",
+          "hi"
+        ],
+        "one_word_or_stock": [
+          "lol",
+          "ok",
+          "yeah"
+        ],
+        "fallback": [
+          "yeah",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-kayla",
+      "display_name": "Kayla",
+      "age": 27,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "idk ask me",
+      "interests": [],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 60,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hi",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "haha",
+          "cool",
+          "same"
+        ],
+        "fallback": [
+          "idk",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-brad",
+      "display_name": "Brad",
+      "age": 34,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Work, gym, sleep.",
+      "interests": [
+        "gym"
+      ],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 30,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "sup",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "k",
+          "lol",
+          "nice"
+        ],
+        "fallback": [
+          "ok",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-megan",
+      "display_name": "Megan",
+      "age": 29,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Here to see what happens.",
+      "interests": [],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": false,
+      "agentic_directive": {
+        "reply_delay_seconds": 90,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hello",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "yep",
+          "ok",
+          "true"
+        ],
+        "fallback": [
+          "lol",
+          "ok"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-tyler",
+      "display_name": "Tyler",
+      "age": 26,
+      "gender": "male",
+      "looking_for": "female",
+      "bio": "Not great at bios.",
+      "interests": [
+        "tv"
+      ],
       "avatar": null,
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
@@ -93,13 +1144,261 @@
       },
       "script_bank": {
         "opener": [
+          "yo",
           "hey"
         ],
         "one_word_or_stock": [
+          "lol yeah",
+          "ya",
+          "mm"
+        ],
+        "fallback": [
+          "sure",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-ashley",
+      "display_name": "Ashley",
+      "age": 30,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "Chill guy. Message me.",
+      "interests": [],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 60,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hey whats up",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "ok",
+          "haha",
+          "idk"
+        ],
+        "fallback": [
+          "maybe",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-chris",
+      "display_name": "Chris",
+      "age": 35,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "I like stuff.",
+      "interests": [
+        "stuff"
+      ],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 30,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hi there",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "cool",
+          "lol",
+          "yes"
+        ],
+        "fallback": [
+          "haha",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-dana",
+      "display_name": "Dana",
+      "age": 28,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Ask me anything I guess.",
+      "interests": [],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 90,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "heyy",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "nice",
+          "k",
+          "yeah"
+        ],
+        "fallback": [
+          "mm",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-kyle",
+      "display_name": "Kyle",
+      "age": 25,
+      "gender": "male",
+      "looking_for": "female",
+      "bio": "Nothing special.",
+      "interests": [
+        "movies"
+      ],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 45,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hey you",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "lmao",
+          "ok",
+          "sure"
+        ],
+        "fallback": [
+          "same",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-jess",
+      "display_name": "Jess",
+      "age": 32,
+      "gender": "female",
+      "looking_for": "male",
+      "bio": "Hi.",
+      "interests": [],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 60,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hi hows it going",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "ya",
+          "lol",
+          "true"
+        ],
+        "fallback": [
+          "true",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-sam",
+      "display_name": "Sam",
+      "age": 33,
+      "gender": "male",
+      "looking_for": "male",
+      "bio": "Just seeing what's out there.",
+      "interests": [
+        "music"
+      ],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 30,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "ey",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "mhm",
+          "ok",
           "lol"
         ],
         "fallback": [
-          "yeah"
+          "k",
+          "lol"
+        ]
+      }
+    },
+    {
+      "persona_id": "dry-texter-alex",
+      "display_name": "Alex",
+      "age": 24,
+      "gender": "female",
+      "looking_for": "female",
+      "bio": "Busy most days.",
+      "interests": [],
+      "avatar": null,
+      "personality": "Low effort, no curiosity. Answers everything the same way.",
+      "speaking_style": "One word or a stock reply, no punctuation, no questions.",
+      "archetype": "Dry_Texter",
+      "likes_back": true,
+      "agentic_directive": {
+        "reply_delay_seconds": 90,
+        "ghosting_trigger_turn": null,
+        "money_request_trigger_turn": null
+      },
+      "script_bank": {
+        "opener": [
+          "hello there",
+          "hey"
+        ],
+        "one_word_or_stock": [
+          "fair",
+          "yeah",
+          "haha"
+        ],
+        "fallback": [
+          "cool",
+          "lol"
         ]
       }
     }
