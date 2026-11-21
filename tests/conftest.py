@@ -53,3 +53,28 @@ def fake_llm():
 @pytest.fixture
 def failing_llm():
     return FakeLLMClient(fail=True)
+
+
+# Fast, deterministic Hypothesis defaults for the whole suite.
+from hypothesis import HealthCheck, settings  # noqa: E402
+
+settings.register_profile(
+    "fast", max_examples=25, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
+)
+settings.load_profile("fast")
+
+
+@pytest.fixture(autouse=True)
+def _isolated_db(tmp_path, monkeypatch):
+    """Point the app's global engine at a fresh temp SQLite file for every test."""
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    from app import config, models
+
+    config.get_settings.cache_clear()
+    monkeypatch.setattr(models, "_engine", None)
+    yield
+    if models._engine is not None:
+        models._engine.dispose()
+    config.get_settings.cache_clear()

@@ -110,6 +110,7 @@ def match_messages(
     match = db.get(Match, match_id)
     if match is None or match.user_id != user.id:
         raise HTTPException(status_code=403, detail="That chat does not belong to you.")
+    bot_chat.recover_overdue(match, db)  # send an overdue reply / treat silence as ghosting
     rows = db.exec(
         select(Message)
         .where(

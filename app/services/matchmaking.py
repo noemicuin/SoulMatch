@@ -98,7 +98,7 @@ def swipe(user: User, bot: User, direction: str, db: Optional[DBSession] = None)
 
         if match.status == "matched":
             try:
-                bot_chat.on_match(match)
+                bot_chat.on_match(match, db=s)
             except NotImplementedError:
                 logger.warning("bot_chat.on_match not implemented yet; match %s has no opener", match.id)
             return SwipeResult(matched=True, match=match)

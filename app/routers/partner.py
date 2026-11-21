@@ -1,12 +1,14 @@
 """Partner chat: /ws/partner, GET /partner/history, POST /partner/share-excerpt."""
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from sqlmodel import Session as DBSession
 from sqlmodel import select
 
 from app.models import Match, Message, User, get_engine
+from app.routers.pages import page_user, templates
 from app.services.auth import COOKIE_NAME, current_user, get_db, read_user_id
 from app.ws.partner_hub import hub
 
@@ -143,3 +145,22 @@ async def share_excerpt(
     payload = _serialize(msg)
     await hub.send_to_user(user.id, {"type": "message", **payload})
     return payload
+
+
+@router.get("/partner", response_class=HTMLResponse)
+def partner_page(
+    request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)
+) -> HTMLResponse:
+    partner: Optional[User] = None
+    if user.session_id is not None:
+        others = db.exec(
+            select(User).where(
+                User.session_id == user.session_id, User.kind == "real", User.id != user.id
+            )
+        ).all()
+        partner = others[0] if others else None
+    return templates.TemplateResponse(
+        request,
+        "partner.html",
+        {"user": user, "partner": partner, "partner_joined": partner is not None, "nav": True},
+    )

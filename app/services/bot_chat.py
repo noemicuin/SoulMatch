@@ -99,7 +99,8 @@ def _interest_after(current: float, text: str) -> float:
     return float(max(0, min(100, current + delta)))
 
 
-def _add_moment(s: DBSession, match: Match, moment_type: str, text: str) -> bool:
+def _add_moment(s: DBSession, match: Match, moment_type: str, text: str,
+                created_at: Optional[datetime] = None) -> bool:
     """Create a Moment unless this Match already has one of that type."""
     existing = s.exec(
         select(Message).where(
@@ -111,7 +112,8 @@ def _add_moment(s: DBSession, match: Match, moment_type: str, text: str) -> bool
     if existing:
         return False
     s.add(Message(channel=EVENT_CHANNEL, sender_id=None, match_id=match.id,
-                  session_id=match.session_id, text=text, moment_type=moment_type))
+                  session_id=match.session_id, text=text, moment_type=moment_type,
+                  created_at=created_at or _now()))
     return True
 
 
@@ -203,10 +205,69 @@ def handle_user_message(match: Match, text: str, db: Optional[DBSession] = None)
             actions.append(BotAction("message", text=reply, delay_seconds=wait, message_id=msg.id))
             if decision.ask_for_money:
                 row.money_requested = True
-                if _add_moment(s, row, MOMENT_MONEY, _MOMENT_TEXT[MOMENT_MONEY]):
+                if _add_moment(s, row, MOMENT_MONEY, _MOMENT_TEXT[MOMENT_MONEY],
+                                                  created_at=due):
                     actions.append(BotAction("moment", moment_type=MOMENT_MONEY,
                                              text=_MOMENT_TEXT[MOMENT_MONEY], delay_seconds=wait))
         s.add(row)
+        s.commit()
+        if row is not match:
+            _sync(match, row)
+        return actions
+
+
+def recover_overdue(match: Match, db: Optional[DBSession] = None) -> list[BotAction]:
+    """Recover a reply decision that was lost (task 4.9, Requirements 12.4-12.6).
+
+    Replies are stored with ``created_at`` = due time in the same commit as the user
+    message, so a restart normally loses nothing: history shows the reply once due. This
+    handles the remaining case, an unanswered user message (``last_user_message_at`` is
+    newer than the last Bot Message). The Behavior Director is deterministic, so the
+    decision is re-run: a reply is stored dated user message time + delay (visible at
+    once when that has passed, else still pending); a decided silence is ghosting.
+    Idempotent: storing the reply (or the ghosted flag and Moment) makes later calls
+    no-ops, so a reply is never duplicated."""
+    with _db(db) as s:
+        row = s.get(Match, match.id)
+        if row is None or row.status != "matched":
+            return []
+        last_user = s.exec(
+            select(Message).where(Message.match_id == row.id, Message.channel == BOT_CHANNEL,
+                                  Message.sender_id == row.user_id)
+            .order_by(Message.created_at.desc(), Message.id.desc())).first()
+        if last_user is None:
+            return []
+        answered = s.exec(
+            select(Message).where(Message.match_id == row.id, Message.channel == BOT_CHANNEL,
+                                  Message.sender_id == row.bot_id,
+                                  Message.created_at >= last_user.created_at)).first()
+        if answered is not None:
+            return []
+        bot = s.get(User, row.bot_id)
+        sent_at = _aware(last_user.created_at)
+        decision = behavior.decide(_directive(bot), _state(row), last_user.text)
+        actions: list[BotAction] = []
+        if not decision.reply:
+            if not row.ghosted:
+                row.ghosted = True
+                s.add(row)
+            if _add_moment(s, row, MOMENT_GHOSTED, _MOMENT_TEXT[MOMENT_GHOSTED]):
+                actions.append(BotAction("moment", moment_type=MOMENT_GHOSTED,
+                                         text=_MOMENT_TEXT[MOMENT_GHOSTED]))
+        else:
+            due = sent_at + timedelta(seconds=max(0.0, decision.delay_seconds) / _speed(s, row))
+            reply = reply_generator.generate_reply(bot, decision.action, _state(row), _history(s, row.id))
+            if reply:
+                msg = Message(channel=BOT_CHANNEL, sender_id=bot.id, match_id=row.id,
+                              session_id=row.session_id, text=reply, created_at=due)
+                s.add(msg)
+                s.flush()
+                actions.append(BotAction("message", text=reply, message_id=msg.id,
+                                         delay_seconds=max(0.0, (due - _now()).total_seconds())))
+                if decision.ask_for_money:
+                    row.money_requested = True
+                    s.add(row)
+                    _add_moment(s, row, MOMENT_MONEY, _MOMENT_TEXT[MOMENT_MONEY], created_at=due)
         s.commit()
         if row is not match:
             _sync(match, row)

@@ -3,6 +3,7 @@
 Pages call the services directly. Pages that need a signed-in user redirect to
 the onboarding page when the signed cookie is missing or invalid.
 """
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -11,9 +12,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session as DBSession
 
-from app.models import Session, User
+from sqlmodel import select
+from app.models import Match, Message, Session, User
 from app.serializers import serialize_bot, serialize_match
-from app.services import matchmaking
+from app.services import bot_chat, matchmaking
 from app.services import session as session_service
 from app.services.auth import COOKIE_NAME, current_user, get_db, issue_cookie, read_user_id
 from app.services.profile import ProfileValidationError, validate_profile
@@ -154,3 +156,45 @@ def swipe_action(
 def matches_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
     items = [serialize_match(m, db.get(User, m.bot_id)) for m in matchmaking.get_matches(user, db=db)]
     return _render(request, "matches.html", matches=items, nav=True)
+
+# ---------------------------------------------------------------------- chat
+def _chat_items(match: Match, db: DBSession) -> list[dict]:
+    """Bot-channel messages and Moments already due, oldest first (same filter as the history endpoint)."""
+    rows = db.exec(
+        select(Message)
+        .where(
+            Message.match_id == match.id,
+            Message.channel.in_([bot_chat.BOT_CHANNEL, bot_chat.EVENT_CHANNEL]),
+            Message.created_at <= datetime.now(timezone.utc),
+        )
+        .order_by(Message.created_at, Message.id)
+    ).all()
+    items, ghosted_seen = [], False
+    for m in rows:
+        if m.channel == bot_chat.EVENT_CHANNEL:
+            kind = "event"
+            ghosted_seen = ghosted_seen or m.moment_type == bot_chat.MOMENT_GHOSTED
+        else:
+            kind = "bot" if m.sender_id == match.bot_id else "user"
+        items.append({
+            "id": m.id, "from": kind, "text": m.text, "moment_type": m.moment_type,
+            "created_at": m.created_at.isoformat(),
+            "status": "read" if kind == "user" and ghosted_seen else None,
+        })
+    return items
+
+
+@router.get("/chat/{match_id}", response_class=HTMLResponse)
+def chat_page(
+    match_id: int, request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)
+):
+    match = db.get(Match, match_id)
+    if match is None or match.status != "matched":
+        raise HTTPException(status_code=404, detail="Chat not found.")
+    if match.user_id != user.id:
+        raise HTTPException(status_code=403, detail="That chat does not belong to you.")
+    bot = db.get(User, match.bot_id)
+    return _render(
+        request, "chat.html", match=serialize_match(match, bot), bot=serialize_bot(bot),
+        items=_chat_items(match, db), ghosted=bool(match.ghosted), nav=True,
+    )

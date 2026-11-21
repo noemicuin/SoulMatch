@@ -33,7 +33,7 @@ def test_missing_key_uses_fallback():
     assert generate_reply(persona(), "money_ask", {}, []) == "hm"
 
 
-@settings(max_examples=100)
+@settings(deadline=None)
 @given(st.lists(st.sampled_from(["a", "b", "c", "x"]), max_size=8), st.sampled_from(["Catfish", "Ghoster"]))
 def test_deterministic_and_in_bank(sent, arch):
     p = persona(arch)

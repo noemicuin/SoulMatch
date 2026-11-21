@@ -46,7 +46,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
 - [x] 2. Checkpoint - shared contracts agreed
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. Developer A track: app shell
+- [x] 3. Developer A track: app shell
   - [x] 3.1 [Dev A] Implement Session service and signed-cookie identity
     - `app/services/session.py`: `create_session(profile)` with unique Join_Code, status `open`, default speed multiplier, creator role; `join_session(join_code, profile)` that sets role `partner` and status `active` at exactly two users; reject unknown or full codes without changing data
     - `app/services/auth.py`: signed cookie (itsdangerous) issue and a `current_user` dependency, no password
@@ -76,7 +76,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Page routes in `routers/pages.py`; redirect to onboarding without a valid cookie
     - _Requirements: 3.6, 5.6, 5.7, 6.1, 6.3, 6.9, 13.1, 13.2, 13.3, 13.5_
 
-  - [ ] 3.7 [Dev A] Build the chat page shell
+  - [x] 3.7 [Dev A] Build the chat page shell
     - `app/templates/chat.html` and route in `routers/pages.py`: message list, input, typing indicator slot, Moment markers, "Delivered" and "Read" status display for ghosted Matches, share-excerpt control, history load on page open. No WebSocket logic yet (added in 5.1)
     - _Requirements: 8.3, 8.8, 12.7, 13.1, 11.4_
 
@@ -85,7 +85,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Store with channel `partner` and Session ID; deliver only to the other Real_User; reject when the Session has fewer than two users, for empty or over-500-character text, and for excerpts from a Match the user does not own
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.6, 10.7, 10.8, 10.9, 12.2_
 
-  - [ ] 3.9 [Dev A] Build the partner chat panel
+  - [x] 3.9 [Dev A] Build the partner chat panel
     - `app/templates/partner.html`, `app/static/js/partner.js`, page route in `routers/partner.py`: live messages, shared-excerpt styling, history load on connect and reconnect
     - _Requirements: 10.10, 10.6, 13.1_
 
@@ -113,7 +113,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Create, join, third-user and bad-code rejection, under-18 rejection, repeat swipe rejection, feed available while Session is `open`
     - _Requirements: 1.1, 2.3, 2.4, 2.8, 3.5, 6.5_
 
-- [ ] 4. Developer B track: bots
+- [x] 4. Developer B track: bots
   - [x] 4.1 [Dev B] Write the persona bank
     - Expand `data/personas.json` to about 36 personas, 12 per archetype, mixed genders so every looking-for combination has candidates of each type
     - Each has directive values (reply delay, ghosting trigger turn, money-request trigger turn) and a Script_Bank with several lines per key its archetype uses; profile quality matches the archetype (great, medium, generic); lines are short, in voice, never say the Bot is an AI, and money-ask lines are text only
@@ -154,7 +154,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Reject empty and over-500-character messages and messages for a Match the user does not own; send a typing indicator, then deliver the reply after the decided delay times the Session Speed_Multiplier using asyncio tasks
     - _Requirements: 7.1, 7.3, 7.9, 7.10, 7.11, 11.3, 12.7_
 
-  - [ ] 4.9 [Dev B] Implement overdue-reply recovery
+  - [x] 4.9 [Dev B] Implement overdue-reply recovery
     - In `bot_chat.py` add `recover_overdue(match)` comparing `last_user_message_at` with the last Bot Message: send the overdue reply when the delay has passed, or treat a decided silence as ghosting
     - Call it from the history endpoint in `routers/bot_chat_ws.py` when a chat is opened
     - _Requirements: 12.4, 12.5, 12.6_
@@ -187,12 +187,12 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Missing file, under-18 persona, missing script key, empty or over-long line; retry then failure signal, timeout, no-key fallback; prompt contains no partner messages
     - _Requirements: 4.5, 4.6, 4.9, 4.10, 9.3, 9.4, 9.7, 10.4_
 
-- [ ] 5. Integration (both developers)
-  - [ ] 5.1 [Both] Wire the chat page to the bot chat WebSocket
+- [x] 5. Integration (both developers)
+  - [x] 5.1 [Both] Wire the chat page to the bot chat WebSocket
     - `app/static/js/bot_chat.js` and `chat.html`: connect to `/ws/bot-chat/{match_id}`, send messages that reach `handle_user_message`, show typing indicator, replies, Moments, and "Delivered" then "Read" on ghosted Matches; load history on connect and reconnect
     - _Requirements: 7.1, 7.3, 8.3, 8.8, 12.7_
 
-  - [ ] 5.2 [Both] Confirm all routers and nav links are wired in `main.py`
+  - [x] 5.2 [Both] Confirm all routers and nav links are wired in `main.py`
     - Check every router and WebSocket route is mounted, startup seeds personas once, and `swipe` calls `bot_chat.on_match` so the opener appears after "It's a match!"
     - _Requirements: 6.8, 6.9, 7.8, 13.1, 14.3, 14.4_
 
@@ -200,11 +200,11 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Create Session, join, swipe, instant match, scripted bot chat (Catfish money ask, Ghoster silence, Dry Texter stock reply), partner chat and excerpt share; a second run in `llm` mode with a mocked LLM
     - _Requirements: 1.1, 2.1, 6.2, 7.1, 8.1, 8.4, 8.7, 10.6, 15.1, 15.7_
 
-  - [ ] 5.4 [Both] Update README
+  - [x] 5.4 [Both] Update README
     - Setup, `.env` keys including `REPLY_MODE`, run command (`uvicorn app.main:app`), and demo steps for two browsers
     - _Requirements: 14.1, 14.3, 14.5_
 
-- [ ] 6. Final checkpoint - Ensure all tests pass
+- [x] 6. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

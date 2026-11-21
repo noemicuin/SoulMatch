@@ -13,7 +13,7 @@ PROFILE_B = {"display_name": "Bob", "age": 30, "gender": "male", "looking_for": 
 
 @pytest.fixture
 def make_client(engine, monkeypatch):
-    monkeypatch.setattr(matchmaking.bot_chat, "on_match", lambda match: None, raising=False)
+    monkeypatch.setattr(matchmaking.bot_chat, "on_match", lambda match, **kw: None, raising=False)
     app = create_app()
 
     def override():

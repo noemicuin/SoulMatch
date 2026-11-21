@@ -1,5 +1,4 @@
 import importlib
-import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,8 +7,6 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.config import get_settings
-
-logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
 PERSONAS_PATH = BASE_DIR.parent / "data" / "personas.json"
@@ -21,26 +18,13 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 templates.env.autoescape = True
 
 
-def _optional_import(name: str):
-    """Import an app module; tolerate it not existing yet (created in later setup tasks)."""
-    try:
-        return importlib.import_module(name)
-    except ModuleNotFoundError as exc:
-        if exc.name == name:
-            logger.warning("Module %s not available yet; skipping", name)
-            return None
-        raise
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     get_settings()  # fail fast on missing required config
-    models = _optional_import("app.models")
-    if models is not None:
-        models.create_db_and_tables()
-    seeder = _optional_import("app.services.seeder")
-    if seeder is not None:
-        seeder.seed_personas(PERSONAS_PATH)
+    models = importlib.import_module("app.models")
+    models.create_db_and_tables()
+    importlib.import_module("app.services.seeder").seed_personas(PERSONAS_PATH)
+    importlib.import_module("app.services.recovery").recover_all()
     yield
 
 
@@ -49,9 +33,9 @@ def create_app() -> FastAPI:
     app = FastAPI(title="SoulMatch", lifespan=lifespan)
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
     for name in ROUTER_MODULES:
-        module = _optional_import(f"app.routers.{name}")
-        if module is not None and hasattr(module, "router"):
-            app.include_router(module.router)
+        # A missing router module or missing `router` attribute is a hard error.
+        module = importlib.import_module(f"app.routers.{name}")
+        app.include_router(module.router)
     return app
 
 

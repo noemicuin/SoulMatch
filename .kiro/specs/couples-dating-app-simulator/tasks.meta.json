@@ -190,6 +190,16 @@
         "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795289622496
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290113844
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290207280
       }
     ],
     "3.8 [Dev A] Implement partner chat backend": [
@@ -219,6 +229,16 @@
         "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795289623551
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290114902
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290208249
       }
     ],
     "4.1 [Dev B] Write the persona bank": [
@@ -367,6 +387,16 @@
         "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795289624424
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290115426
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290209076
       }
     ],
     "5.1 [Both] Wire the chat page to the bot chat WebSocket": [
@@ -374,6 +404,26 @@
         "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795283956646
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290212154
+      },
+      {
+        "executionId": "e0e36089-3a6b-4c2d-8e23-f728acee48ff",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290246542
+      },
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290272478
+      },
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290392385
       }
     ],
     "5.2 [Both] Confirm all routers and nav links are wired in `main.py`": [
@@ -381,6 +431,26 @@
         "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795283956681
+      },
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290212965
+      },
+      {
+        "executionId": "e0e36089-3a6b-4c2d-8e23-f728acee48ff",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290247279
+      },
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290272731
+      },
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290393006
       }
     ],
     "5.4 [Both] Update README": [
@@ -388,6 +458,16 @@
         "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795283956727
+      },
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290398396
+      },
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290632869
       }
     ],
     "6. Final checkpoint - Ensure all tests pass": [
@@ -395,6 +475,42 @@
         "executionId": "5876c51b-3c25-45dc-a190-a40b0d180d7e",
         "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
         "timestamp": 1795283956762
+      },
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290635446
+      },
+      {
+        "executionId": "8a8571e7-37ce-47b7-aeb7-cf84125fd98f",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290651000
+      },
+      {
+        "executionId": "8a8571e7-37ce-47b7-aeb7-cf84125fd98f",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290708935
+      }
+    ],
+    "3. Developer A track: app shell": [
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290208331
+      }
+    ],
+    "4. Developer B track: bots": [
+      {
+        "executionId": "89d22c0c-b249-4fe5-8cc8-6a00ebb7d2ec",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290209130
+      }
+    ],
+    "5. Integration (both developers)": [
+      {
+        "executionId": "35a585e7-6b3a-4328-9302-ea17cf803688",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795290632929
       }
     ]
   }

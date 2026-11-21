@@ -52,7 +52,7 @@ def test_feed_limit_and_stable_order(db_session):
 def test_swipe_outcomes(db_session, monkeypatch):
     _, user = _setup(db_session)
     calls = []
-    monkeypatch.setattr(matchmaking.bot_chat, "on_match", lambda m: calls.append(m.id))
+    monkeypatch.setattr(matchmaking.bot_chat, "on_match", lambda m, **kw: calls.append(m.id))
     p, l, m = _bot(db_session, "p"), _bot(db_session, "l", likes_back=False), _bot(db_session, "m")
     assert matchmaking.swipe(user, p, "pass", db=db_session).match.status == "passed"
     r = matchmaking.swipe(user, l, "like", db=db_session)
@@ -82,7 +82,7 @@ def test_repeat_swipe_rejected_and_row_unchanged(db_session):
 
 # Feature: couples-dating-app-simulator, Property 1: Deterministic like-back
 # **Validates: Requirements 6.2, 6.3, 6.4, 6.10**
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(likes_back=st.booleans())
 def test_like_outcome_follows_likes_back(likes_back):
     from sqlalchemy.pool import StaticPool

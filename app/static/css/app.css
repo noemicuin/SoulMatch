@@ -32,3 +32,18 @@ input, select, textarea { font: inherit; padding: .5rem; border: 1px solid #ddd0
 .match-list { list-style: none; padding: 0; }
 .match-list a { display: flex; align-items: center; gap: .8rem; padding: .6rem 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid #f0e4e8; }
 .footnote { text-align: center; color: var(--muted); font-size: .8rem; padding: 1rem; }
+.chat-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .8rem; }
+.chat-head .btn { margin-left: auto; padding: .3rem .8rem; }
+.chat-messages { list-style: none; padding: 0; margin: 0 0 .6rem; display: flex; flex-direction: column; gap: .5rem; max-height: 60vh; overflow-y: auto; }
+.msg { display: flex; flex-direction: column; max-width: 80%; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.bot { align-self: flex-start; }
+.bubble { padding: .5rem .8rem; border-radius: 16px; background: #f0e4e8; overflow-wrap: anywhere; }
+.msg.user .bubble { background: var(--accent); color: #fff; }
+.status { font-size: .7rem; color: var(--muted); }
+.share-btn { align-self: inherit; border: 0; background: none; color: var(--muted); font-size: .7rem; cursor: pointer; padding: 0; }
+.moment { align-self: center; text-align: center; font-size: .85rem; color: var(--muted); background: #fdf0f3; border-radius: 999px; padding: .3rem .9rem; }
+.typing { font-size: .8rem; color: var(--muted); margin-bottom: .4rem; }
+.chat-form { display: flex; gap: .5rem; }
+.chat-form input { flex: 1; }
+.share-form { margin-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }

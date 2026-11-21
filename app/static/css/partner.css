@@ -1,0 +1,11 @@
+.partner-chat { max-width: 640px; margin: 0 auto; }
+.partner-status { font-size: .85rem; opacity: .7; }
+.partner-waiting { padding: .75rem 1rem; border-radius: 8px; background: #fff4d6; color: #5a4300; }
+.partner-messages { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; max-height: 55vh; overflow-y: auto; }
+.partner-msg { max-width: 75%; padding: .5rem .8rem; border-radius: 14px; background: #eee; align-self: flex-start; word-wrap: break-word; }
+.partner-msg.mine { align-self: flex-end; background: #d8ecff; }
+.partner-msg.shared-excerpt { border-left: 4px solid #c2185b; font-style: italic; background: #fdeaf2; }
+.partner-msg .excerpt-label { display: block; font-size: .7rem; font-style: normal; font-weight: 600; color: #c2185b; }
+.partner-form { display: flex; gap: .5rem; }
+.partner-form input { flex: 1; padding: .5rem; }
+.partner-error { color: #b00020; }

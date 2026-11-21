@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ bot.display_name }} - SoulMatch{% endblock %}
+{% block content %}
+<section class="panel chat" id="chat" data-match-id="{{ match.id }}" data-ghosted="{{ 'true' if ghosted else 'false' }}">
+  <header class="chat-head">
+    <span class="avatar small">{% if bot.avatar %}{{ bot.avatar }}{% else %}{{ bot.display_name[:1] }}{% endif %}</span>
+    <strong>{{ bot.display_name }}</strong>
+    <a class="btn" href="/my-matches">Back</a>
+  </header>
+  <ol class="chat-messages" id="message-list" aria-live="polite">
+    {% for m in items %}
+    {% if m.from == "event" %}
+    <li class="moment" id="msg-{{ m.id }}" data-moment-type="{{ m.moment_type }}">{{ m.text }}</li>
+    {% else %}
+    <li class="msg {{ m.from }}" id="msg-{{ m.id }}" data-from="{{ m.from }}">
+      <span class="bubble">{{ m.text }}</span>
+      {% if m.status %}<span class="status" data-status="{{ m.status }}">{{ "Read" if m.status == "read" else "Delivered" }}</span>{% endif %}
+      <button type="button" class="share-btn" data-text="{{ m.text }}" title="Share with partner">Share</button>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ol>
+  <div class="typing" id="typing-indicator" hidden>{{ bot.display_name }} is typing...</div>
+  <p class="error" id="chat-error" hidden></p>
+  <form class="chat-form" id="chat-form" autocomplete="off">
+    <input type="text" id="chat-input" name="text" maxlength="500" placeholder="Say something..." required>
+    <button class="btn primary" id="chat-send" type="submit">Send</button>
+  </form>
+  <form class="share-form" id="share-form" hidden>
+    <label>Share an excerpt with your partner
+      <textarea id="share-text" name="text" maxlength="500" rows="2" required></textarea>
+    </label>
+    <button class="btn" id="share-send" type="submit">Share excerpt</button>
+    <button class="btn" id="share-cancel" type="button">Cancel</button>
+    <p class="muted" id="share-status" hidden></p>
+  </form>
+</section>
+<script src="/static/js/chat.js" defer></script>
+{% endblock %}

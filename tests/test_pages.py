@@ -18,7 +18,7 @@ FORM = {
 
 @pytest.fixture
 def client(engine, monkeypatch):
-    monkeypatch.setattr(matchmaking.bot_chat, "on_match", lambda match: None)
+    monkeypatch.setattr(matchmaking.bot_chat, "on_match", lambda match, **kw: None)
     app = FastAPI()
     app.include_router(pages.router)
 

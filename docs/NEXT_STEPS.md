@@ -1,29 +1,32 @@
-# Next steps
+# Progress and next steps
 
-## Current state: MVP base
+## Current state: basic MVP working
 
-This branch is the MVP base. It contains:
+All required tasks in `.kiro/specs/couples-dating-app-simulator/tasks.md` are done (1-6).
+`pytest` runs 99 tests in a few seconds, including an end-to-end smoke test (`tests/test_e2e_smoke.py`):
+create session, partner joins, swipe to a match, open chat, get a bot reply, partner chat both ways.
 
-- Shared setup: config, the four tables (User, Match, Message, Session), persona schema.
-- Dev A: session create/join with signed cookie, profile, gender-only feed with instant Tinder-style swipe,
-  client-safe serializers, REST routers, partner chat backend (`/ws/partner`), onboarding / feed / match / matches pages.
-- Dev B: 36-persona bank (Catfish, Ghoster, Dry Texter), seeder, Behavior Director, scripted Reply Generator,
-  single-call LLM client and prompt builder (llm mode with scripted fallback), Bot Chat Engine,
-  bot chat WebSocket (`/ws/bot-chat/{match_id}`) and history endpoint.
+What works:
 
-Not done yet (see `.kiro/specs/couples-dating-app-simulator/tasks.md`):
+- Session create/join with a join code and a signed cookie, two players per session.
+- Profiles, gender-only feed with a stable shuffle, Tinder-style instant match on like.
+- 36 personas (12 each of Catfish, Ghoster, Dry Texter) seeded into the User table.
+- Bot chat over WebSocket (`/ws/bot-chat/{match_id}`): Behavior Director decides ghosting and money asks,
+  scripted replies by default, optional single-call LLM mode with scripted fallback.
+- Delayed replies with a speed multiplier, overdue-reply recovery on startup and on history load.
+- Partner chat over WebSocket (`/ws/partner`) with history and sharing a bot chat excerpt.
+- Pages: onboarding, welcome/join code, browse, match screen, matches list, chat, partner chat.
 
-- 3.7 chat page shell, 3.9 partner chat panel (Dev A)
-- 4.9 overdue-reply recovery (Dev B)
-- 5.x wiring the chat page to the WebSocket, nav links, README, final checkpoint
-- Optional property and unit test tasks
+Not done:
+
+- Optional property and unit test tasks (3.10-3.15, 4.10-4.16, 5.3) are still open.
+- The chat and partner chat JavaScript has not been checked in a real browser.
 
 Known issues:
 
-- `money_requested` Moment is stored with `created_at = now` while its money-ask message is dated at its due time,
-  so history can show the Moment a few seconds early (`app/services/bot_chat.py`).
-- `Message` has no `scheduled_at` / `delivered_at` / `read_status` columns; due time is stored in `created_at`.
-- The full test suite has not been verified in one run (it timed out once); individual test files passed.
+- `Message` has no `scheduled_at` / `delivered_at` / `read_status` columns; a reply's due time is stored in `created_at`.
+- A Moment received live over the WebSocket has no id, so it can show twice if history reloads after a reconnect.
+- Removed personas are not deleted from the database when the persona file changes (seeder only upserts).
 
 ## Planned change (Dev B): replace the LLM code with an OpenAI Agents SDK agentic loop
 
