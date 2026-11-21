@@ -1,0 +1,31 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 [Shared] Create project skeleton, config, and app entry point": [
+      {
+        "executionId": "d4c7b58e-5070-41bc-bb75-42fbb2772b1d",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283487001
+      },
+      {
+        "executionId": "d4c7b58e-5070-41bc-bb75-42fbb2772b1d",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283562538
+      }
+    ],
+    "1.2 [Shared] Define the four SQLModel tables as the agreed contract": [
+      {
+        "executionId": "d4c7b58e-5070-41bc-bb75-42fbb2772b1d",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283563579
+      }
+    ],
+    "1.4 [Shared] Define the persona JSON format with stub personas": [
+      {
+        "executionId": "d4c7b58e-5070-41bc-bb75-42fbb2772b1d",
+        "chatSessionId": "sess_97c0998f-1e2d-49a3-b249-e255f3d83e25",
+        "timestamp": 1795283564191
+      }
+    ]
+  }
+}

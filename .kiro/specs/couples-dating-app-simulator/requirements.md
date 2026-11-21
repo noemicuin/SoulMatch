@@ -1,0 +1,268 @@
+# Requirements Document
+
+## Introduction
+
+SoulMatch is a fake dating app for couples. Two partners each create a profile and join one shared Session using a join code. Each partner then swipes through a fixed bank of bot personas one card at a time, matches instantly with personas that like back, chats with them, and experiences typical dating-app outcomes such as a warm start, ghosting, one-word replies, and a fictional request for money. The two partners also share one private chat, where either partner can share an excerpt of a bot conversation.
+
+Bot replies come from pre-written script banks by default, so a demo needs no live LLM calls. A configuration switch can turn on live LLM generation instead, with a scripted fallback.
+
+The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tables, Jinja2 and HTMX) with one optional external LLM provider. A Session has exactly two real users. A side-by-side experience comparison, and Sessions with more than two real users, are deferred and have no requirements in this document.
+
+## Glossary
+
+- **System**: The SoulMatch web application as a whole.
+- **Session_Service**: The component that creates Sessions, validates join codes, and manages real-user membership.
+- **Profile_Service**: The component that creates, reads, and updates real-user profiles.
+- **Session**: A record that groups exactly two real users, identified by a join code.
+- **Join_Code**: A short code generated at Session creation that a second partner uses to join.
+- **Real_User**: A human partner, stored as a User row with kind `real`.
+- **Bot**: A fake persona, stored as a User row with kind `bot` and no Session.
+- **Partner**: A Real_User viewed from the other Real_User in the same Session.
+- **Persona_Bank**: The JSON seed file of roughly 30 to 40 hand-written personas, including each persona's Script_Bank.
+- **Persona_Seeder**: The startup component that loads the Persona_Bank into Bot rows.
+- **Archetype**: A named behavior type for a Bot. The three Archetypes are Catfish, Ghoster, and Dry_Texter.
+- **Catfish**: An Archetype with a great-looking profile that chats warmly, then asks for money.
+- **Ghoster**: An Archetype with a medium profile that chats enthusiastically, then stops replying.
+- **Dry_Texter**: An Archetype with a generic profile that sends one-word or stock replies.
+- **Agentic_Directive**: A JSON object stored on a Bot that defines its behavior parameters, such as reply delay, ghosting trigger turn, and money-request trigger turn.
+- **Directive_Action**: One of the five actions the Behavior_Director can choose each turn: reply warmly, reply enthusiastically, reply with one word or a stock line, ask for money, and stop replying.
+- **Script_Bank**: A JSON object stored on a Bot that maps a situation key to a list of pre-written lines. The keys are `opener`, `warm_reply`, `enthusiastic_reply`, `money_ask`, `one_word_or_stock`, and `fallback`.
+- **Reply_Mode**: The configuration value `REPLY_MODE`, either `scripted` (the default) or `llm`.
+- **Reply_Generator**: The component that turns the chosen Directive_Action into the text of one Bot message.
+- **Hidden_Persona_Data**: The Bot-only columns personality, speaking_style, archetype, likes_back, agentic_directive, and script_bank, plus all Match conversation state.
+- **Matchmaking_Service**: The component that builds the Feed and resolves swipes.
+- **Feed**: The ordered list of Bots offered to a Real_User for swiping, one card at a time.
+- **Match**: A row linking one Real_User and one Bot, recording swipe status (`passed`, `liked`, `matched`) and conversation state.
+- **Conversation_State**: The Match fields mood, interest_level, turn_count, ghosted, money_requested, and last_user_message_at.
+- **Bot_Chat_Engine**: The component that updates Conversation_State, applies the Behavior_Director's decisions, and produces Bot replies.
+- **Behavior_Director**: The deterministic code that decides the Directive_Action, reply delay, whether to reply, and tone directive.
+- **Moment**: A Message with channel `event` that marks a notable outcome (`ghosted` or `money_requested`).
+- **LLM_Client**: The single wrapper around the external LLM provider, used only when Reply_Mode is `llm`.
+- **WebSocket_Hub**: The component that holds WebSocket connections keyed by user ID and delivers chat messages.
+- **Partner_Chat**: The single private chat between the two Real_Users of a Session, stored as Messages with channel `partner`.
+- **Shared_Excerpt**: A Partner_Chat Message with `is_shared_excerpt` true that contains text copied from a bot chat.
+- **Speed_Multiplier**: The Session setting that scales Bot reply delays.
+- **Web_UI**: The Jinja2 pages with HTMX and a small amount of JavaScript for WebSocket chat.
+- **Persistence_Layer**: The SQLite database with exactly four tables: User, Match, Message, and Session.
+
+## Requirements
+
+### Requirement 1: Create a Session
+
+**User Story:** As a partner, I want to create a Session and receive a join code, so that my partner can join me.
+
+#### Acceptance Criteria
+
+1. WHEN a creator submits a valid profile to create a Session, THE Session_Service SHALL create a Session with status `open`, generate a Join_Code, and register the creator as a Real_User with role `creator`.
+2. WHEN a Session is created, THE Session_Service SHALL return the Join_Code to the creator.
+3. THE Session_Service SHALL generate a Join_Code that is unique among all Sessions.
+4. WHEN a Session is created, THE Session_Service SHALL set the Speed_Multiplier to a default value defined in configuration.
+5. WHEN a Session is created, THE Session_Service SHALL issue a signed cookie that identifies the creator.
+
+### Requirement 2: Join a Session with exactly two users
+
+**User Story:** As a partner, I want to join my partner's Session with a code, so that we share one couple experience.
+
+#### Acceptance Criteria
+
+1. WHEN a user submits a valid profile and a Join_Code for a Session that has one Real_User, THE Session_Service SHALL register the user as a Real_User with role `partner` and set the Session status to `active`.
+2. WHEN a second Real_User joins a Session, THE Session_Service SHALL issue a signed cookie that identifies that Real_User.
+3. IF a user submits a Join_Code that matches no Session, THEN THE Session_Service SHALL reject the request with an error message and leave all stored data unchanged.
+4. IF a user submits a Join_Code for a Session that already has two Real_Users, THEN THE Session_Service SHALL reject the request with an error message and leave all stored data unchanged.
+5. THE Session_Service SHALL keep the number of Real_Users in each Session at two or fewer.
+6. THE Session_Service SHALL set a Session status to `active` only while the Session has exactly two Real_Users.
+7. THE Persistence_Layer SHALL associate each Real_User with exactly one Session.
+8. WHILE a Session status is `open`, THE Matchmaking_Service SHALL still serve the Feed to the creator.
+
+### Requirement 3: Manage profiles
+
+**User Story:** As a partner, I want to create and edit my profile and preferences, so that the app shows me suitable matches.
+
+#### Acceptance Criteria
+
+1. WHEN a user submits a profile with display name, age, gender, looking-for, and bio, THE Profile_Service SHALL store the profile as columns on the user's User row.
+2. THE Profile_Service SHALL accept an optional interest list and an optional avatar on a profile.
+3. WHEN a Real_User requests the profile, THE Profile_Service SHALL return the stored profile.
+4. WHEN a Real_User submits a profile update, THE Profile_Service SHALL store the updated values.
+5. IF a submitted profile has an age below 18, THEN THE Profile_Service SHALL reject the profile with an error message.
+6. WHEN a Real_User creates a profile, THE Web_UI SHALL require the user to confirm being 18 or older and to acknowledge that all matches are simulated AI personas.
+7. THE Profile_Service SHALL identify a Real_User by the signed cookie and SHALL NOT require a password.
+8. THE System SHALL use age only as a display field and SHALL NOT use age to select Bots for the Feed.
+
+### Requirement 4: Persona bank and seeding
+
+**User Story:** As a developer, I want a fixed bank of hand-written personas with script banks loaded at startup, so that demos are consistent and varied.
+
+#### Acceptance Criteria
+
+1. WHEN the System starts, THE Persona_Seeder SHALL load the Persona_Bank and upsert each persona as a Bot row with no Session.
+2. THE Persona_Seeder SHALL produce the same set of Bot rows when run repeatedly against the same Persona_Bank, without creating duplicates.
+3. THE Persona_Bank SHALL contain at least one persona for each Archetype.
+4. THE Persona_Bank SHALL define for each persona a display name, age, gender, looking-for, bio, personality, speaking style, Archetype, `likes_back` value, Agentic_Directive, and Script_Bank.
+5. THE Persona_Seeder SHALL reject any persona with an age below 18.
+6. IF the Persona_Bank file is missing or contains an invalid persona, THEN THE Persona_Seeder SHALL stop startup with an error message that names the file or the invalid persona.
+7. THE Persona_Seeder SHALL leave the `session_id` of every Bot row empty.
+8. WHEN the Persona_Seeder loads a persona, THE Persona_Seeder SHALL store the persona's Script_Bank as JSON on the Bot row.
+9. IF a persona's Script_Bank lacks a non-empty line for any key that the persona's Archetype uses, THEN THE Persona_Seeder SHALL reject the persona. The keys are `opener`, `warm_reply`, `money_ask`, and `fallback` for Catfish, `opener`, `enthusiastic_reply`, and `fallback` for Ghoster, and `opener`, `one_word_or_stock`, and `fallback` for Dry_Texter.
+10. IF a line in a persona's Script_Bank is empty after trimming or longer than 500 characters, THEN THE Persona_Seeder SHALL reject the persona.
+
+### Requirement 5: Feed by gender matching
+
+**User Story:** As a partner, I want a feed of personas that fit our gender preferences, one card at a time, so that browsing feels like a real dating app.
+
+#### Acceptance Criteria
+
+1. WHEN a Real_User requests the Feed, THE Matchmaking_Service SHALL return only Bots whose gender equals the user's looking-for value and whose looking-for value includes the user's gender.
+2. WHEN a Real_User requests the Feed, THE Matchmaking_Service SHALL exclude every Bot for which a Match row already exists for that user.
+3. WHEN a Real_User requests the Feed repeatedly with unchanged data, THE Matchmaking_Service SHALL return the Bots in the same order, using a shuffle seeded from the user ID and the Session ID.
+4. WHEN a Real_User requests the Feed with a limit, THE Matchmaking_Service SHALL return no more Bots than the limit.
+5. THE Matchmaking_Service SHALL build the Feed without computing a compatibility score and without calling the LLM_Client.
+6. THE Web_UI SHALL show each Bot's display name, age, bio, avatar, and interests on its Feed card.
+7. THE Web_UI SHALL show one Feed card at a time with a like action and a pass action.
+
+### Requirement 6: Swipes and instant matching
+
+**User Story:** As a partner, I want to like or pass on personas and see an instant match, so that I can start chatting right away.
+
+#### Acceptance Criteria
+
+1. WHEN a Real_User passes on a Bot, THE Matchmaking_Service SHALL create a Match row with status `passed`, and THE Web_UI SHALL show the next Feed card.
+2. WHEN a Real_User likes a Bot whose `likes_back` is true, THE Matchmaking_Service SHALL create a Match row with status `matched` in the same request, record `matched_at`, and return a result indicating a match.
+3. WHEN a Real_User likes a Bot whose `likes_back` is false, THE Matchmaking_Service SHALL create a Match row with status `liked`, return a result indicating no match, and THE Web_UI SHALL show the next Feed card without any match indication.
+4. THE Matchmaking_Service SHALL decide match outcomes without randomness, so that the same like on the same Bot always gives the same result.
+5. IF a Real_User swipes on a Bot for which a Match row already exists for that user, THEN THE Matchmaking_Service SHALL reject the swipe with an error message and leave the existing Match row unchanged.
+6. THE Persistence_Layer SHALL hold at most one Match row for each pair of Real_User and Bot.
+7. WHEN a Real_User requests the matches list, THE Matchmaking_Service SHALL return that user's Matches with status `matched`.
+8. WHEN a Match is created with status `matched`, THE Bot_Chat_Engine SHALL initialize the Conversation_State from the Bot's Agentic_Directive.
+9. WHEN the Matchmaking_Service returns a result indicating a match, THE Web_UI SHALL show an "It's a match!" screen and open the Match chat.
+10. THE Matchmaking_Service SHALL resolve every swipe within its own request, without a waiting state and without a list of Bots that liked the user.
+
+### Requirement 7: Bot chat
+
+**User Story:** As a partner, I want to chat with my matches and get in-character replies, so that the experience feels like a real dating app.
+
+#### Acceptance Criteria
+
+1. WHEN a Real_User sends a message in a Match chat, THE WebSocket_Hub SHALL pass the message to the Bot_Chat_Engine and store it as a Message with channel `bot`.
+2. WHERE Reply_Mode is `llm`, WHEN the Bot_Chat_Engine requests a reply, THE Bot_Chat_Engine SHALL build a prompt from the Bot's identity, personality, speaking style, the user's public profile, the most recent 10 messages, and the tone directive from the Behavior_Director.
+3. WHEN the Behavior_Director decides to reply, THE WebSocket_Hub SHALL send a typing indicator and then deliver the reply after the decided delay multiplied by the Session Speed_Multiplier.
+4. THE Behavior_Director SHALL return the same decision for the same Agentic_Directive, Conversation_State, and user message, regardless of Reply_Mode and of any LLM output.
+5. THE Behavior_Director SHALL decide the Directive_Action, reply delay, whether to reply, and tone directive, and the Reply_Generator SHALL supply only the reply text.
+6. WHEN the Bot_Chat_Engine receives a user message, THE Bot_Chat_Engine SHALL update the interest_level from message length and the number of questions in the message, and SHALL increment turn_count.
+7. WHERE Reply_Mode is `llm`, WHEN the Bot_Chat_Engine builds a prompt, THE Bot_Chat_Engine SHALL instruct the LLM_Client to write short, texting-style replies that stay in character, remain non-explicit, and do not state that the Bot is an AI.
+8. WHERE a Bot's Script_Bank defines an `opener` line, THE Bot_Chat_Engine SHALL send an opener line after the Match is created, if the Bot's Archetype opens the conversation.
+9. IF a Real_User sends a message that is empty after trimming, THEN THE WebSocket_Hub SHALL reject the message and leave stored data unchanged.
+10. IF a Real_User sends a message longer than 500 characters, THEN THE WebSocket_Hub SHALL reject the message with an error message.
+11. IF a Real_User sends a message to a Match that does not belong to that user, THEN THE WebSocket_Hub SHALL reject the message and close the request without storing it.
+
+### Requirement 8: Archetype behavior, ghosting, and Moments
+
+**User Story:** As a partner, I want bots to behave like familiar dating-app types, so that I get both joys and woes.
+
+#### Acceptance Criteria
+
+1. WHEN the Behavior_Director reaches a Bot's ghosting trigger, THE Bot_Chat_Engine SHALL set `ghosted` to true on the Match and create a Moment of type `ghosted`.
+2. WHILE a Match has `ghosted` set to true, THE Bot_Chat_Engine SHALL create no further Bot Messages on that Match.
+3. WHEN a message arrives on a ghosted Match, THE Web_UI SHALL show the message as "Delivered" and then "Read" with no reply.
+4. WHEN the turn_count of a Catfish Match reaches the money-request trigger turn in the Bot's Agentic_Directive, THE Bot_Chat_Engine SHALL set `money_requested` to true on the Match, send a `money_ask` line, and create a Moment of type `money_requested`.
+5. WHILE a Catfish Match has `money_requested` set to true, THE Behavior_Director SHALL choose the ask-for-money Directive_Action for each later reply.
+6. THE System SHALL provide no payment feature and SHALL request and store no real payment information.
+7. WHEN a Dry_Texter Bot replies, THE Bot_Chat_Engine SHALL send a single word or the Bot's stock line, and the reply SHALL be identical for different user messages.
+8. THE Web_UI SHALL display each Moment as a chat marker in the Match chat.
+9. THE Bot_Chat_Engine SHALL create at most one Moment of each type per Match.
+
+### Requirement 9: LLM client
+
+**User Story:** As a developer, I want one optional LLM gateway with safe fallbacks, so that a demo never breaks.
+
+#### Acceptance Criteria
+
+1. WHERE Reply_Mode is `llm`, WHEN the Reply_Generator requests a reply, THE LLM_Client SHALL send a system prompt and message history to the configured provider and return the reply text.
+2. THE LLM_Client SHALL apply a request timeout and a maximum response length defined in configuration.
+3. IF an LLM request fails or times out, THEN THE LLM_Client SHALL retry once.
+4. IF the retry also fails, THEN THE LLM_Client SHALL signal failure to the Reply_Generator and log the failure.
+5. WHERE the configuration selects a provider, THE LLM_Client SHALL use that provider through the same interface.
+6. THE System SHALL read the LLM API key from environment variables.
+7. IF Reply_Mode is `llm` and the LLM API key is missing at startup, THEN THE System SHALL fall back to scripted mode and log a warning.
+
+### Requirement 10: Partner chat
+
+**User Story:** As a partner, I want one private chat with my partner, so that we can compare our dating-app experiences.
+
+#### Acceptance Criteria
+
+1. WHEN a Real_User sends a message in the Partner_Chat, THE WebSocket_Hub SHALL store it as a Message with channel `partner` and the sender's Session ID.
+2. WHEN a Partner_Chat message is stored, THE WebSocket_Hub SHALL deliver it to the other Real_User of the Session if that user is connected.
+3. THE WebSocket_Hub SHALL deliver a Partner_Chat message only to the two Real_Users of the Session that owns it.
+4. THE Bot_Chat_Engine SHALL exclude all Partner_Chat messages from every prompt and from every Bot reply.
+5. WHEN a Real_User requests partner history, THE System SHALL return that Session's Partner_Chat messages in time order.
+6. WHEN a Real_User shares an excerpt of a Match chat, THE System SHALL store a Partner_Chat Message with `is_shared_excerpt` true that contains the selected text.
+7. IF a Real_User shares an excerpt from a Match that does not belong to that user, THEN THE System SHALL reject the share and store no Message.
+8. IF a Real_User sends a Partner_Chat message while the Session has fewer than two Real_Users, THEN THE WebSocket_Hub SHALL reject the message with an error message.
+9. IF a Partner_Chat message is empty after trimming or longer than 500 characters, THEN THE WebSocket_Hub SHALL reject the message and leave stored data unchanged.
+10. WHEN a disconnected Real_User reconnects, THE Web_UI SHALL load the Partner_Chat history from the Persistence_Layer.
+
+### Requirement 11: Hidden persona data
+
+**User Story:** As a partner, I want the persona internals hidden, so that the dating-app illusion holds.
+
+#### Acceptance Criteria
+
+1. THE System SHALL omit all Hidden_Persona_Data from every response sent to a client.
+2. THE System SHALL serialize Bots for clients using only display name, age, bio, avatar, and interests.
+3. THE System SHALL restrict access to a Match, its Messages, and its Conversation_State to the Real_User who owns that Match.
+4. THE Web_UI SHALL show no Conversation_State value to the Real_User, except through Moments and message status.
+
+### Requirement 12: Persistence and recovery
+
+**User Story:** As a developer, I want a four-table SQLite store that survives restarts, so that demos are easy to reset and recover.
+
+#### Acceptance Criteria
+
+1. THE Persistence_Layer SHALL store all data in SQLite using exactly four tables: User, Match, Message, and Session.
+2. THE Persistence_Layer SHALL store Moments and Partner_Chat messages in the Message table, distinguished by the channel value.
+3. THE Persistence_Layer SHALL store the Bot rows, including each Script_Bank, in the User table, distinguished by kind.
+4. WHEN a Real_User opens a Match chat after a restart, THE Bot_Chat_Engine SHALL compare `last_user_message_at` with the time of the last Bot Message.
+5. IF the comparison in criterion 12.4 shows an unanswered user message whose decided delay has passed, THEN THE Bot_Chat_Engine SHALL send the overdue reply.
+6. IF the comparison in criterion 12.4 shows an unanswered user message whose Behavior_Director decision was to not reply, THEN THE Bot_Chat_Engine SHALL treat the silence as ghosting.
+7. WHEN a Real_User reconnects after a disconnect, THE Web_UI SHALL load the Match chat history from the Persistence_Layer.
+
+### Requirement 13: Web interface
+
+**User Story:** As a partner, I want simple dating-app pages, so that I can onboard, browse, match, and chat without installing anything.
+
+#### Acceptance Criteria
+
+1. THE Web_UI SHALL provide pages for onboarding, Feed browsing, the "It's a match!" screen, the matches list, a Match chat, and the Partner_Chat.
+2. THE Web_UI SHALL render pages with Jinja2 templates and use HTMX for page updates.
+3. THE Web_UI SHALL escape all user-supplied and Bot-generated text on output.
+4. THE Web_UI SHALL require no frontend build step.
+5. WHEN a Real_User opens the app without a valid signed cookie, THE Web_UI SHALL show the onboarding page.
+
+### Requirement 14: Configuration and startup
+
+**User Story:** As a developer, I want simple configuration, so that I can run and demo the app quickly.
+
+#### Acceptance Criteria
+
+1. THE System SHALL read configuration from environment variables and a `.env` file, including Reply_Mode, the LLM provider, API key, timeout, maximum response length, cookie signing secret, and default Speed_Multiplier.
+2. IF a required configuration value is missing at startup, THEN THE System SHALL stop startup with an error message that names the missing value. The LLM API key is required only when Reply_Mode is `llm` and is handled by criterion 9.7.
+3. THE System SHALL run as a single process with one SQLite database file and no message queue.
+4. WHEN the System starts, THE System SHALL create any missing database tables before serving requests.
+5. WHERE Reply_Mode is not configured, THE System SHALL use the Reply_Mode `scripted`.
+
+### Requirement 15: Scripted replies
+
+**User Story:** As a developer, I want bot replies to come from pre-written script banks by default, so that demos are predictable and need no live LLM.
+
+#### Acceptance Criteria
+
+1. WHILE Reply_Mode is `scripted`, WHEN the Bot_Chat_Engine requests reply text for a Directive_Action, THE Reply_Generator SHALL select a line from the Bot's own Script_Bank for that action and make no call to the LLM_Client.
+2. THE Reply_Generator SHALL select the same line for the same Bot, Directive_Action, and Conversation_State on every call.
+3. WHILE a Bot's Archetype is Catfish or Ghoster, THE Reply_Generator SHALL select a line not yet sent in the conversation, as long as the Script_Bank key has an unsent line.
+4. IF every line for a Script_Bank key has been sent in the conversation, THEN THE Reply_Generator SHALL restart from the first line of that key.
+5. WHILE a Bot's Archetype is Dry_Texter, THE Reply_Generator SHALL repeat its stock line without applying repeat avoidance.
+6. IF the Script_Bank has no line for the Directive_Action's key, THEN THE Reply_Generator SHALL select a line from the `fallback` key.
+7. WHILE Reply_Mode is `llm`, WHEN the Bot_Chat_Engine requests reply text, THE Reply_Generator SHALL obtain the text from the LLM_Client.
+8. IF the LLM_Client signals failure or timeout in `llm` mode, THEN THE Reply_Generator SHALL select a line from the Bot's Script_Bank using criteria 15.2 to 15.6.
+9. WHEN the Directive_Action is stop replying, THE Reply_Generator SHALL produce no reply text.
