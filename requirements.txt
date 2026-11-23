@@ -6,9 +6,16 @@ pydantic-settings
 python-dotenv
 itsdangerous
 python-multipart
-openai
+openai-agents
+arize-phoenix-otel
+openinference-instrumentation-openai-agents
 pytest
 pytest-asyncio
 httpx
 hypothesis
 pytest-timeout
+
+# dev tools
+ruff
+mypy
+pre-commit

@@ -5,3 +5,5 @@ __pycache__/
 .hypothesis/
 .venv/
 data/*.db
+promptfoo/last_run.json
+.DS_Store

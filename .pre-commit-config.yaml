@@ -1,0 +1,15 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: ^(app/agents/|tests/test_agent)
+      - id: ruff-format
+        files: ^(app/agents/|tests/test_agent)
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        files: ^app/agents/
+        additional_dependencies: [pydantic, openai-agents, sqlmodel, pydantic-settings]
