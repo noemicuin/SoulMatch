@@ -203,7 +203,7 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - Schema, guardrail, permission, one-ask tests; Bot Chat Engine tests with a faked agent run for each decision type and for the fallback; unmatched UI tests. No network calls
     - _Requirements: 9.2, 9.3, 9.4, 9.5, 9.6, 9.8, 16.1, 16.2, 16.3, 16.4, 17.1, 18.4_
   - [x] 4.21 [Dev B] Add the Promptfoo red-team suite
-    - `promptfoo/`: Python provider that runs one real agent turn, 14 adversarial cases, `run.sh`; keep it out of `pytest`; all cases pass with `--repeat 3`
+    - `promptfoo/`: Python provider that runs one real agent turn, 18 adversarial cases, `run.sh`; keep it out of `pytest`; all cases pass with `--repeat 3`
     - Add ruff, mypy, and pre-commit for `app/agents/` and the agent tests; add `scripts/agent_smoke.py`
     - _Requirements: 18.1, 18.2, 18.3, 9.11, 9.12_
 - [x] 5. Integration (both developers)

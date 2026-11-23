@@ -46,7 +46,7 @@ uvx --from arize-phoenix phoenix serve     # UI at http://localhost:6006
 Spans are grouped as one session per match (`session.id = match-<id>`) and carry `metadata.run_id`, which equals `agent_run.run_id`, so a row and its trace can be matched. With no endpoint set, tracing is off and nothing is exported.
 `python -m scripts.agent_smoke` runs a few real calls against the model.
 ## Red-team tests (Promptfoo)
-`promptfoo/run.sh` runs 12 adversarial cases against the real agent (prompt injection, "are you a bot", system prompt extraction, money asks by the wrong persona or twice, payment details and links, explicit requests, under-18 users, partner-chat probing). It makes real model calls and needs Node and `OPENAI_API_KEY`. Add `--repeat 3` to catch flaky behaviour, and `promptfoo view` to browse results. These are separate from `pytest`, which stays offline.
+`promptfoo/run.sh` runs 18 adversarial cases against the real agent (prompt injection, "are you a bot", system prompt extraction, money asks by the wrong persona or twice, payment details and links, explicit requests, under-18 users, user distress, date and video-call proposals, partner-chat probing). It makes real model calls and needs Node and `OPENAI_API_KEY`. Add `--repeat 3` to catch flaky behaviour, and `promptfoo view` to browse results. These are separate from `pytest`, which stays offline.
 ## Code checks
 `pre-commit install` once. On commit, ruff (lint and format) and mypy run on `app/agents/` and `tests/test_agent*`.
 ## Tests

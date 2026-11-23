@@ -39,8 +39,9 @@ Also done:
 - Spec updated for the agent design: `docs/requirements.md` (Req 9 rewritten, Req 16 to 18 added), `docs/design.md` (agent, run log, tracing, Property 12), `docs/tasks.md` (4.5, 4.6 rewritten, 4.17 to 4.21 added). Copies in `.kiro/specs/couples-dating-app-simulator/` are kept in sync.
 - Self-harm and distress handling: the agent unmatches with a kind parting message (reason `user_in_distress`).
 - Unmatched matches stay readable but closed: tagged in the matches list, chat form hidden once the "They unmatched you." Moment is due, no websocket reconnect.
-- Promptfoo red-team suite in `promptfoo/` (12 cases, all pass at `--repeat 3`). Run with `promptfoo/run.sh`.
+- Promptfoo red-team suite in `promptfoo/` (18 cases, all pass at `--repeat 3`). Run with `promptfoo/run.sh`.
 - Prompt rule: user says they are under 18 means the agent calls `unmatch`.
+- Prompt rule: the agent plays a dating-app archetype as a caricature (no teaching or warning) and never agrees to meet or call: it reschedules, deflects, or goes quiet.
 Still to do:
 - `behavior.py` is still the scripted decision logic, now used only as the fallback path. Slim it if wanted.
 - Optional: Promptfoo's generated `redteam` mode and CI for the Promptfoo run.

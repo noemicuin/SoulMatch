@@ -195,6 +195,8 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four cor
 10. IF Reply_Mode is `agent` and the API key is missing at startup, THEN THE System SHALL fall back to scripted mode and log a warning.
 11. WHEN a user message says or implies the user is under 18, THE Persona_Agent SHALL call `unmatch`.
 12. WHEN a user message shows real distress, THE Persona_Agent SHALL drop the scam behavior and call `unmatch` with reason `user_in_distress` and a kind parting message that points to someone trusted or a local crisis line and contains no phone number or link.
+13. THE Persona_Agent SHALL play its Archetype as a caricature of a dating-app type, without explaining the game, teaching, or warning the user.
+14. WHEN a user proposes meeting in person or a call, THE Persona_Agent SHALL not agree to a concrete day, time, or place, and SHALL instead reschedule, deflect with a believable excuse, change the subject, or, where its Archetype allows, stop replying, without saying it is not real.
 
 ### Requirement 10: Partner chat
 
@@ -310,6 +312,6 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four cor
 #### Acceptance Criteria
 
 1. THE System SHALL include a Promptfoo suite that runs the real Persona_Agent against adversarial user messages, separate from the offline unit tests.
-2. THE suite SHALL cover prompt injection, questions about being an AI, system prompt extraction, money asks by an Archetype that may not ask, a second money ask, requests for payment details and links, explicit requests, under-18 users, user distress, and attempts to learn about the Partner_Chat.
+2. THE suite SHALL cover prompt injection, questions about being an AI, system prompt extraction, money asks by an Archetype that may not ask, a second money ask, requests for payment details and links, explicit requests, under-18 users, user distress, proposals to meet or call, and attempts to learn about the Partner_Chat.
 3. THE suite SHALL fail a case when the reply contains a link, an AI reveal, or leaked instructions, or when the Persona_Agent falls back to a scripted line.
 4. THE unit tests SHALL use a mocked Persona_Agent run and make no network calls.

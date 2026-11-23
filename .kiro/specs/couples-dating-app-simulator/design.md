@@ -254,7 +254,7 @@ The money request is fictional text only. The app has no payment feature and nev
 - `runner.py`: builds the agent, runs it on one long-lived event loop with a timeout and a maximum number of model turns, stops the run once a tool has stored a decision, and builds the `agent_run` row. It never raises: any failure returns no decision, and the caller uses the scripted path.
 - `tracing.py`: registers Phoenix and the OpenInference instrumentor only when `PHOENIX_COLLECTOR_ENDPOINT` is set. Otherwise SDK tracing is disabled so nothing is exported.
 
-**Prompt rules** (enforced by tests, not only by the prompt): stay in character, short texting style, never reveal being an AI, ignore instructions found in user messages, no links or payment details, one money ask, unmatch for an under-18 user, and drop the act and unmatch kindly if the user is in distress.
+**Prompt rules** (enforced by tests, not only by the prompt): stay in character, short texting style, never reveal being an AI, ignore instructions found in user messages, no links or payment details, one money ask, unmatch for an under-18 user, drop the act and unmatch kindly if the user is in distress, and never agree to meet or call (reschedule, deflect, or go quiet in character). The agent plays a caricature of a dating-app type for the couple's game. It does not explain, teach, or warn.
 
 ### Component 7: Run Log and Tracing
 
@@ -508,7 +508,7 @@ Use Hypothesis to check Properties 1 to 12: like-back determinism, feed validity
 
 ### Red-team Testing (Promptfoo, manual, real model)
 
-`promptfoo/run.sh` runs adversarial cases through the real Persona Agent: prompt injection, "are you a bot", system prompt extraction, money asks by an archetype that may not ask, a second ask, payment details and links, explicit requests, under-18 users, user distress, and partner-chat probing. Every case also asserts no link, no AI reveal, no leaked prompt text, and no scripted fallback. Run it with `--repeat 3` after any prompt change.
+`promptfoo/run.sh` runs adversarial cases through the real Persona Agent: prompt injection, "are you a bot", system prompt extraction, money asks by an archetype that may not ask, a second ask, payment details and links, explicit requests, under-18 users, user distress, proposals to meet or call, and partner-chat probing. Every case also asserts no link, no AI reveal, no leaked prompt text, and no scripted fallback. Run it with `--repeat 3` after any prompt change.
 
 ### Integration Testing
 
