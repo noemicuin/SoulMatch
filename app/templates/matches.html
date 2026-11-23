@@ -10,6 +10,7 @@
       <a href="/chat/{{ m.id }}">
         <span class="avatar small">{% if m.bot.avatar %}{{ m.bot.avatar }}{% else %}{{ m.bot.display_name[:1] }}{% endif %}</span>
         <span>{{ m.bot.display_name }}, {{ m.bot.age }}</span>
+        {% if m.status == "unmatched" %}<span class="tag" data-status="unmatched">Unmatched you</span>{% endif %}
       </a>
     </li>
     {% endfor %}

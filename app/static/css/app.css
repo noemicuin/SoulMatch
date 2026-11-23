@@ -42,6 +42,7 @@ input, select, textarea { font: inherit; padding: .5rem; border: 1px solid #ddd0
 .msg.user .bubble { background: var(--accent); color: #fff; }
 .status { font-size: .7rem; color: var(--muted); }
 .share-btn { align-self: inherit; border: 0; background: none; color: var(--muted); font-size: .7rem; cursor: pointer; padding: 0; }
+.tag { margin-left: auto; font-size: .75rem; color: var(--muted); background: #fdf0f3; border-radius: 999px; padding: .1rem .6rem; }
 .moment { align-self: center; text-align: center; font-size: .85rem; color: var(--muted); background: #fdf0f3; border-radius: 999px; padding: .3rem .9rem; }
 .typing { font-size: .8rem; color: var(--muted); margin-bottom: .4rem; }
 .chat-form { display: flex; gap: .5rem; }

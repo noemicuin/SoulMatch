@@ -105,13 +105,14 @@ def swipe(user: User, bot: User, direction: str, db: Optional[DBSession] = None)
         return SwipeResult(matched=False, match=match)
 
 
-def get_matches(user: User, db: Optional[DBSession] = None) -> list[Match]:
-    """Matches with status `matched` owned by `user`."""
+def get_matches(user: User, db: Optional[DBSession] = None, include_unmatched: bool = False) -> list[Match]:
+    """Matches with status `matched` owned by `user` (plus `unmatched` ones when asked)."""
+    statuses = ["matched", "unmatched"] if include_unmatched else ["matched"]
     with _db(db) as s:
         return list(
             s.exec(
                 select(Match)
-                .where(Match.user_id == user.id, Match.status == "matched")
+                .where(Match.user_id == user.id, Match.status.in_(statuses))
                 .order_by(Match.matched_at, Match.id)
             ).all()
         )

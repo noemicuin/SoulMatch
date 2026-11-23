@@ -3,6 +3,8 @@
   if (!root) return;
   var matchId = Number(root.dataset.matchId);
   var ghosted = root.dataset.ghosted === "true";
+  var closed = root.dataset.closed === "true";
+  var closedEl = document.getElementById("chat-closed");
   var list = document.getElementById("message-list");
   var typingEl = document.getElementById("typing-indicator");
   var errorEl = document.getElementById("chat-error");
@@ -53,6 +55,14 @@
     s.textContent = kind === "read" ? "Read" : "Delivered";
   }
 
+  function closeChat() {
+    closed = true;
+    form.hidden = true;
+    closedEl.hidden = false;
+    setTyping(false);
+    if (ws) { ws.onclose = null; ws.close(); }
+  }
+
   function addMoment(text, type, id) {
     if (id != null) {
       if (seen[id]) return;
@@ -64,6 +74,7 @@
     li.textContent = text; // textContent only
     list.appendChild(li);
     scrollDown();
+    if (type === "unmatched") closeChat();
   }
 
   function addMessage(from, text, id) {
@@ -197,5 +208,5 @@
   });
 
   scrollDown();
-  loadHistory().then(connect);
+  loadHistory().then(function () { if (!closed) connect(); });
 })();

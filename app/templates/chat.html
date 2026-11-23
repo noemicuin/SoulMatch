@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Chat with {{ bot.display_name }} - SoulMatch{% endblock %}
 {% block content %}
-<section class="panel chat" id="chat" data-match-id="{{ match.id }}" data-ghosted="{{ 'true' if ghosted else 'false' }}">
+<section class="panel chat" id="chat" data-match-id="{{ match.id }}" data-ghosted="{{ 'true' if ghosted else 'false' }}" data-closed="{{ 'true' if closed else 'false' }}">
   <header class="chat-head">
     <span class="avatar small">{% if bot.avatar %}{{ bot.avatar }}{% else %}{{ bot.display_name[:1] }}{% endif %}</span>
     <strong>{{ bot.display_name }}</strong>
@@ -22,7 +22,8 @@
   </ol>
   <div class="typing" id="typing-indicator" hidden>{{ bot.display_name }} is typing...</div>
   <p class="error" id="chat-error" hidden></p>
-  <form class="chat-form" id="chat-form" autocomplete="off">
+  <p class="muted" id="chat-closed" {% if not closed %}hidden{% endif %}>This match has ended. You can still share excerpts with your partner.</p>
+  <form class="chat-form" id="chat-form" autocomplete="off" {% if closed %}hidden{% endif %}>
     <input type="text" id="chat-input" name="text" maxlength="500" placeholder="Say something..." required>
     <button class="btn primary" id="chat-send" type="submit">Send</button>
   </form>

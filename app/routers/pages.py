@@ -154,7 +154,7 @@ def swipe_action(
 
 @router.get("/my-matches", response_class=HTMLResponse)
 def matches_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
-    items = [serialize_match(m, db.get(User, m.bot_id)) for m in matchmaking.get_matches(user, db=db)]
+    items = [serialize_match(m, db.get(User, m.bot_id)) for m in matchmaking.get_matches(user, db=db, include_unmatched=True)]
     return _render(request, "matches.html", matches=items, nav=True)
 
 # ---------------------------------------------------------------------- chat
@@ -189,12 +189,15 @@ def chat_page(
     match_id: int, request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)
 ):
     match = db.get(Match, match_id)
-    if match is None or match.status != "matched":
+    if match is None or match.status not in ("matched", "unmatched"):
         raise HTTPException(status_code=404, detail="Chat not found.")
     if match.user_id != user.id:
         raise HTTPException(status_code=403, detail="That chat does not belong to you.")
     bot = db.get(User, match.bot_id)
+    items = _chat_items(match, db)
+    # Closed once the "unmatched" Moment is due, so the form does not vanish before the last message.
+    closed = any(i["moment_type"] == bot_chat.MOMENT_UNMATCHED for i in items)
     return _render(
         request, "chat.html", match=serialize_match(match, bot), bot=serialize_bot(bot),
-        items=_chat_items(match, db), ghosted=bool(match.ghosted), nav=True,
+        items=items, ghosted=bool(match.ghosted), closed=closed, nav=True,
     )
