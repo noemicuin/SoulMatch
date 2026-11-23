@@ -70,6 +70,11 @@ class AgenticDirective(BaseModel):
     ghosting_trigger_turn: Optional[int] = Field(default=None, ge=1)
     # Catfish: turn at which the bot asks for money (and keeps asking). None otherwise.
     money_request_trigger_turn: Optional[int] = Field(default=None, ge=1)
+    # Character spec for the agent (all optional; archetype defaults apply when empty).
+    # ``directive`` is a natural-language steer, e.g. "Build trust, then bring up an emergency."
+    directive: Optional[str] = Field(default=None, max_length=600)
+    do: List[str] = Field(default_factory=list)
+    dont: List[str] = Field(default_factory=list)
 
 
 class Persona(BaseModel):

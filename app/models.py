@@ -1,4 +1,4 @@
-"""SQLModel tables: User, Match, Message, Session (the agreed four-table contract).
+"""SQLModel tables: User, Match, Message, Session (the agreed four-table contract) plus AgentRun (LLM trace log).
 
 Note: the `Session` table class here is the couple session, not a DB session.
 Import `sqlmodel.Session` under another name (e.g. `DBSession`) where both are needed.
@@ -75,7 +75,7 @@ class Match(SQLModel, table=True):
     bot_id: int = Field(foreign_key="user.id", index=True)
 
     # Swipe and match
-    status: str = Field(default="passed")  # passed | liked | matched
+    status: str = Field(default="passed")  # passed | liked | matched | unmatched
     swiped_at: datetime = Field(default_factory=_now)
     matched_at: Optional[datetime] = Field(default=None)
 
@@ -101,7 +101,36 @@ class Message(SQLModel, table=True):
     text: str
     created_at: datetime = Field(default_factory=_now)
     is_shared_excerpt: bool = Field(default=False)  # partner channel only
-    moment_type: Optional[str] = Field(default=None)  # event channel: ghosted | money_requested
+    moment_type: Optional[str] = Field(default=None)  # event channel: ghosted | money_requested | unmatched
+
+
+class AgentRun(SQLModel, table=True):
+    """One persona-agent run (one user message). Searchable log that joins to Match/User.
+    ``run_id`` is also attached to the Phoenix trace as metadata, so a row here can be
+    found in the trace UI and the other way round."""
+    __tablename__ = "agent_run"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    run_id: str = Field(index=True, unique=True)
+    created_at: datetime = Field(default_factory=_now, index=True)
+    match_id: Optional[int] = Field(default=None, foreign_key="match.id", index=True)
+    session_id: Optional[int] = Field(default=None, foreign_key="session.id", index=True)
+    bot_id: Optional[int] = Field(default=None, foreign_key="user.id", index=True)
+    persona_id: Optional[str] = Field(default=None, index=True)
+    archetype: Optional[str] = Field(default=None, index=True)
+    model: str = Field(default="")
+    turn_count: Optional[int] = Field(default=None)
+    user_message: str = Field(default="")
+    # message | money_ask | unmatch | ghost | none (run failed, scripted fallback used)
+    action: str = Field(default="none", index=True)
+    final_text: Optional[str] = Field(default=None)
+    # [{"name": ..., "arguments": {...}, "output": ...}, ...] in call order
+    tool_calls: list[dict[str, Any]] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    fallback_used: bool = Field(default=False, index=True)
+    error: Optional[str] = Field(default=None)
+    input_tokens: int = Field(default=0)
+    output_tokens: int = Field(default=0)
+    latency_ms: int = Field(default=0)
 
 
 _engine: Optional[Engine] = None
@@ -122,5 +151,5 @@ def get_engine() -> Engine:
 
 
 def create_db_and_tables() -> None:
-    """Create all four tables if missing. Called from app startup."""
+    """Create all tables if missing. Called from app startup."""
     SQLModel.metadata.create_all(get_engine())

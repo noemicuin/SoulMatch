@@ -30,31 +30,6 @@ def db_session(engine):
         yield session
 
 
-class FakeLLMClient:
-    """Deterministic stand-in for the LLM client. Set `fail=True` to simulate failure/timeout."""
-
-    def __init__(self, text: str = "fake llm reply", fail: bool = False):
-        self.text = text
-        self.fail = fail
-        self.calls: list[dict] = []
-
-    def complete(self, system_prompt: str, messages: list[dict], **kwargs) -> str:
-        self.calls.append({"system_prompt": system_prompt, "messages": messages, **kwargs})
-        if self.fail:
-            raise TimeoutError("fake LLM failure")
-        return self.text
-
-
-@pytest.fixture
-def fake_llm():
-    return FakeLLMClient()
-
-
-@pytest.fixture
-def failing_llm():
-    return FakeLLMClient(fail=True)
-
-
 # Fast, deterministic Hypothesis defaults for the whole suite.
 from hypothesis import HealthCheck, settings  # noqa: E402
 
@@ -69,7 +44,7 @@ def _isolated_db(tmp_path, monkeypatch):
     """Point the app's global engine at a fresh temp SQLite file for every test."""
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
     monkeypatch.setenv("OPENAI_API_KEY", "")
-    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("REPLY_MODE", "scripted")
     from app import config, models
 
     config.get_settings.cache_clear()

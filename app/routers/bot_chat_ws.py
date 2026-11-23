@@ -1,4 +1,5 @@
 """Bot chat: /ws/bot-chat/{match_id} and GET /matches/{match_id}/messages."""
+import asyncio
 from datetime import datetime, timezone
 from typing import Any
 
@@ -94,7 +95,7 @@ async def bot_chat_ws(websocket: WebSocket, match_id: int) -> None:
                 if match is None:
                     await websocket.send_json({"type": "error", "error": "Chat not available."})
                     continue
-                actions = bot_chat.handle_user_message(match, text, db=db)
+                actions = await asyncio.to_thread(bot_chat.handle_user_message, match, text, db)
             for action in actions:
                 hub.schedule(user_id, _payload(action), action.delay_seconds)
     except WebSocketDisconnect:
@@ -122,5 +123,6 @@ def match_messages(
     ).all()
     return {
         "ghosted": bool(match.ghosted),
+        "unmatched": match.status == "unmatched",
         "messages": [_serialize(m, match.bot_id) for m in rows],
     }

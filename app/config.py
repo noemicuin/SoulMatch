@@ -20,21 +20,28 @@ class Settings(BaseSettings):
     # Required, no default
     cookie_secret: str
 
-    reply_mode: Literal["scripted", "llm"] = "scripted"
-    llm_provider: Literal["openai", "anthropic"] = "openai"
-    llm_api_key: Optional[str] = None
-    llm_model: str = "gpt-4o-mini"
-    llm_timeout_seconds: float = 8.0
-    llm_max_response_chars: int = 300
+    # agent: OpenAI Agents SDK loop. scripted: built-in script_bank lines, no network.
+    # Unset means "agent" when OPENAI_API_KEY is set, else "scripted".
+    reply_mode: Optional[Literal["agent", "scripted"]] = None
+    openai_api_key: Optional[str] = None
+    persona_model: str = "gpt-6-luna"
+    agent_timeout_seconds: float = 25.0
+    agent_max_turns: int = 4
+    agent_max_response_chars: int = 300
+    # Local trace UI (Arize Phoenix). Tracing is off when unset.
+    phoenix_collector_endpoint: Optional[str] = None
+    phoenix_project_name: str = "soulmatch"
     default_speed_multiplier: float = 60.0
     database_url: str = "sqlite:///data/soulmatch.db"
 
     @model_validator(mode="after")
-    def _fallback_to_scripted_without_key(self) -> "Settings":
-        if self.llm_api_key is not None and not self.llm_api_key.strip():
-            self.llm_api_key = None
-        if self.reply_mode == "llm" and not self.llm_api_key:
-            logger.warning("REPLY_MODE is 'llm' but LLM_API_KEY is not set; falling back to scripted mode")
+    def _resolve_reply_mode(self) -> "Settings":
+        if self.openai_api_key is not None and not self.openai_api_key.strip():
+            self.openai_api_key = None
+        if self.reply_mode is None:
+            self.reply_mode = "agent" if self.openai_api_key else "scripted"
+        elif self.reply_mode == "agent" and not self.openai_api_key:
+            logger.warning("REPLY_MODE is 'agent' but OPENAI_API_KEY is not set; falling back to scripted mode")
             self.reply_mode = "scripted"
         return self
 
@@ -42,7 +49,7 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     try:
-        return Settings()  # type: ignore[call-arg]
+        return Settings()
     except ValidationError as exc:
         missing = [str(e["loc"][0]).upper() for e in exc.errors() if e["type"] == "missing"]
         if missing:

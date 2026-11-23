@@ -5,8 +5,8 @@ from sqlmodel import SQLModel
 from app.models import Match, Message, Session, User
 
 
-def test_exactly_four_tables(engine):
-    assert set(SQLModel.metadata.tables) == {"user", "match", "message", "session"}
+def test_exactly_five_tables(engine):
+    assert set(SQLModel.metadata.tables) == {"user", "match", "message", "session", "agent_run"}
 
 
 def test_join_code_unique(db_session):

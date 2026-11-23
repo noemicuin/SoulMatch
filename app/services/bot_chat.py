@@ -18,6 +18,10 @@ from typing import Iterator, Optional
 from sqlmodel import Session as DBSession
 from sqlmodel import select
 
+from app.agents import runner as agent_runner
+from app.agents.characters import build_character
+from app.agents.schemas import AskForMoney, Ghost, HistoryItem, SendMessage, Unmatch
+from app.config import get_settings
 from app.models import Match, Message, Session as CoupleSession, User, get_engine
 from app.services import behavior, reply_generator
 
@@ -25,6 +29,7 @@ BOT_CHANNEL = "bot"
 EVENT_CHANNEL = "event"
 MOMENT_GHOSTED = "ghosted"
 MOMENT_MONEY = "money_requested"
+MOMENT_UNMATCHED = "unmatched"
 
 INITIAL_MOOD = "neutral"
 INITIAL_INTEREST = 50.0
@@ -120,13 +125,73 @@ def _add_moment(s: DBSession, match: Match, moment_type: str, text: str,
 _MOMENT_TEXT = {
     MOMENT_GHOSTED: "You've been ghosted.",
     MOMENT_MONEY: "They asked you for money.",
+    MOMENT_UNMATCHED: "They unmatched you.",
 }
 
 
 def _sync(target: Match, source: Match) -> None:
-    for name in ("mood", "interest_level", "turn_count", "ghosted", "money_requested",
+    for name in ("status", "mood", "interest_level", "turn_count", "ghosted", "money_requested",
                  "last_user_message_at"):
         setattr(target, name, getattr(source, name))
+
+
+def _agent_history(s: DBSession, row: Match, latest_text: str) -> list[HistoryItem]:
+    """Bot-channel history for the agent, oldest first, without the message being answered."""
+    rows = _history(s, row.id)
+    if rows and rows[-1].sender_id == row.user_id and rows[-1].text == latest_text:
+        rows = rows[:-1]
+    return [HistoryItem(speaker="user" if m.sender_id == row.user_id else "you", text=m.text)
+            for m in rows]
+
+
+def _agent_actions(s: DBSession, row: Match, bot: User, text: str, now: datetime) -> list[BotAction] | None:
+    """Let the persona agent act on the user's message. None means: use the scripted path."""
+    user = s.get(User, row.user_id)
+    turn_input = agent_runner.build_turn_input(
+        user=user, history=_agent_history(s, row, text), turn_count=row.turn_count or 0,
+        interest=row.interest_level if row.interest_level is not None else INITIAL_INTEREST,
+        money_requested=bool(row.money_requested), message=text)
+    result = agent_runner.run_turn(bot=bot, match=row, user=user, turn_input=turn_input,
+                                   money_requested=bool(row.money_requested),
+                                   ghosted=bool(row.ghosted))
+    s.add(result.row)
+    decision = result.decision
+    if decision is None:
+        return None
+    wait = max(0.0, build_character(bot).reply_delay_seconds) / _speed(s, row)
+    due = now + timedelta(seconds=wait)
+    actions: list[BotAction] = []
+
+    def store(reply: str) -> None:
+        msg = Message(channel=BOT_CHANNEL, sender_id=bot.id, match_id=row.id,
+                      session_id=row.session_id, text=reply, created_at=due)
+        s.add(msg)
+        s.flush()
+        actions.append(BotAction("typing"))
+        actions.append(BotAction("message", text=reply, delay_seconds=wait, message_id=msg.id))
+
+    if isinstance(decision, Ghost):
+        first_time = not row.ghosted
+        row.ghosted = True
+        actions += [BotAction("delivered"), BotAction("read", delay_seconds=wait)]
+        if first_time and _add_moment(s, row, MOMENT_GHOSTED, _MOMENT_TEXT[MOMENT_GHOSTED]):
+            actions.append(BotAction("moment", moment_type=MOMENT_GHOSTED, text=_MOMENT_TEXT[MOMENT_GHOSTED]))
+    elif isinstance(decision, SendMessage):
+        store(decision.text)
+    elif isinstance(decision, AskForMoney):
+        store(decision.render())
+        row.money_requested = True
+        if _add_moment(s, row, MOMENT_MONEY, _MOMENT_TEXT[MOMENT_MONEY], created_at=due):
+            actions.append(BotAction("moment", moment_type=MOMENT_MONEY,
+                                     text=_MOMENT_TEXT[MOMENT_MONEY], delay_seconds=wait))
+    elif isinstance(decision, Unmatch):
+        if decision.parting_message:
+            store(decision.parting_message)
+        row.status = "unmatched"
+        if _add_moment(s, row, MOMENT_UNMATCHED, _MOMENT_TEXT[MOMENT_UNMATCHED], created_at=due):
+            actions.append(BotAction("moment", moment_type=MOMENT_UNMATCHED,
+                                     text=_MOMENT_TEXT[MOMENT_UNMATCHED], delay_seconds=wait))
+    return actions
 
 
 def on_match(match: Match, db: Optional[DBSession] = None) -> list[BotAction]:
@@ -176,6 +241,14 @@ def handle_user_message(match: Match, text: str, db: Optional[DBSession] = None)
         row.last_user_message_at = now
         s.add(row)
 
+        if row.status == "matched" and not row.ghosted and get_settings().reply_mode == "agent":
+            agent_actions = _agent_actions(s, row, bot, text, now)
+            if agent_actions is not None:
+                s.add(row)
+                s.commit()
+                if row is not match:
+                    _sync(match, row)
+                return agent_actions
         decision = behavior.decide(_directive(bot), _state(row), text)
         speed = _speed(s, row)
         wait = max(0.0, decision.delay_seconds) / speed
