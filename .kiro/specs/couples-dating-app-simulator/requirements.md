@@ -4,9 +4,9 @@
 
 SoulMatch is a fake dating app for couples. Two partners each create a profile and join one shared Session using a join code. Each partner then swipes through a fixed bank of bot personas one card at a time, matches instantly with personas that like back, chats with them, and experiences typical dating-app outcomes such as a warm start, ghosting, one-word replies, and a fictional request for money. The two partners also share one private chat, where either partner can share an excerpt of a bot conversation.
 
-Bot replies come from pre-written script banks by default, so a demo needs no live LLM calls. A configuration switch can turn on live LLM generation instead, with a scripted fallback.
+Bot replies come from a persona agent built on the OpenAI Agents SDK when an API key is configured. The agent acts by calling tools: send a message, ask for money (Catfish only), ghost (Ghoster only), or unmatch. Code enforces the hard limits. Pre-written script banks stay as the fallback when an agent run fails, times out, does not act, or no API key is set, and a configuration switch can force scripted mode for a demo that needs no live LLM calls.
 
-The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tables, Jinja2 and HTMX) with one optional external LLM provider. A Session has exactly two real users. A side-by-side experience comparison, and Sessions with more than two real users, are deferred and have no requirements in this document.
+The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four core tables plus an agent run log, Jinja2 and HTMX) with one external LLM provider (OpenAI). A Session has exactly two real users. A side-by-side experience comparison, and Sessions with more than two real users, are deferred and have no requirements in this document.
 
 ## Glossary
 
@@ -24,26 +24,29 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tab
 - **Catfish**: An Archetype with a great-looking profile that chats warmly, then asks for money.
 - **Ghoster**: An Archetype with a medium profile that chats enthusiastically, then stops replying.
 - **Dry_Texter**: An Archetype with a generic profile that sends one-word or stock replies.
-- **Agentic_Directive**: A JSON object stored on a Bot that defines its behavior parameters, such as reply delay, ghosting trigger turn, and money-request trigger turn.
-- **Directive_Action**: One of the five actions the Behavior_Director can choose each turn: reply warmly, reply enthusiastically, reply with one word or a stock line, ask for money, and stop replying.
+- **Agentic_Directive**: A JSON object stored on a Bot that defines its behavior parameters: reply delay, ghosting trigger turn, and money-request trigger turn, plus an optional natural-language `directive` and `do` and `dont` lists. In agent mode the trigger turns are hints to the Persona_Agent. In scripted mode they are hard triggers.
+- **Directive_Action**: One of the five actions the Behavior_Director can choose each turn on the scripted path: reply warmly, reply enthusiastically, reply with one word or a stock line, ask for money, and stop replying.
 - **Script_Bank**: A JSON object stored on a Bot that maps a situation key to a list of pre-written lines. The keys are `opener`, `warm_reply`, `enthusiastic_reply`, `money_ask`, `one_word_or_stock`, and `fallback`.
-- **Reply_Mode**: The configuration value `REPLY_MODE`, either `scripted` (the default) or `llm`.
-- **Reply_Generator**: The component that turns the chosen Directive_Action into the text of one Bot message.
+- **Reply_Mode**: The configuration value `REPLY_MODE`, either `agent` or `scripted`. When it is not set, the mode is `agent` if an OpenAI API key is set and `scripted` otherwise.
+- **Reply_Generator**: The component that turns a Directive_Action into the text of one scripted Bot message. It is used in scripted mode and as the fallback for the Persona_Agent.
 - **Hidden_Persona_Data**: The Bot-only columns personality, speaking_style, archetype, likes_back, agentic_directive, and script_bank, plus all Match conversation state.
 - **Matchmaking_Service**: The component that builds the Feed and resolves swipes.
 - **Feed**: The ordered list of Bots offered to a Real_User for swiping, one card at a time.
-- **Match**: A row linking one Real_User and one Bot, recording swipe status (`passed`, `liked`, `matched`) and conversation state.
+- **Match**: A row linking one Real_User and one Bot, recording swipe status (`passed`, `liked`, `matched`, `unmatched`) and conversation state.
 - **Conversation_State**: The Match fields mood, interest_level, turn_count, ghosted, money_requested, and last_user_message_at.
 - **Bot_Chat_Engine**: The component that updates Conversation_State, applies the Behavior_Director's decisions, and produces Bot replies.
-- **Behavior_Director**: The deterministic code that decides the Directive_Action, reply delay, whether to reply, and tone directive.
-- **Moment**: A Message with channel `event` that marks a notable outcome (`ghosted` or `money_requested`).
-- **LLM_Client**: The single wrapper around the external LLM provider, used only when Reply_Mode is `llm`.
+- **Behavior_Director**: The deterministic code that decides the Directive_Action, reply delay, whether to reply, and tone directive on the scripted path.
+- **Moment**: A Message with channel `event` that marks a notable outcome (`ghosted`, `money_requested`, or `unmatched`).
+- **Persona_Agent**: One OpenAI Agents SDK agent run per user message. It receives a structured input (Turn_Input), acts by calling exactly one Agent_Tool, and produces a structured decision (Turn_Decision).
+- **Agent_Tool**: A function the Persona_Agent can call: `send_message`, `ask_for_money`, `ghost`, or `unmatch`. Each Archetype may call only some of them.
+- **Turn_Input** and **Turn_Decision**: The Pydantic models for the Persona_Agent's input and for the validated outcome of its tool call.
+- **Agent_Run**: One row in the `agent_run` table that logs a Persona_Agent run: Match, persona, action, tool calls, tokens, latency, error, and whether the scripted fallback was used.
 - **WebSocket_Hub**: The component that holds WebSocket connections keyed by user ID and delivers chat messages.
 - **Partner_Chat**: The single private chat between the two Real_Users of a Session, stored as Messages with channel `partner`.
 - **Shared_Excerpt**: A Partner_Chat Message with `is_shared_excerpt` true that contains text copied from a bot chat.
 - **Speed_Multiplier**: The Session setting that scales Bot reply delays.
 - **Web_UI**: The Jinja2 pages with HTMX and a small amount of JavaScript for WebSocket chat.
-- **Persistence_Layer**: The SQLite database with exactly four tables: User, Match, Message, and Session.
+- **Persistence_Layer**: The SQLite database with four core tables (User, Match, Message, and Session) plus the `agent_run` log table.
 
 ## Requirements
 
@@ -116,7 +119,7 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tab
 2. WHEN a Real_User requests the Feed, THE Matchmaking_Service SHALL exclude every Bot for which a Match row already exists for that user.
 3. WHEN a Real_User requests the Feed repeatedly with unchanged data, THE Matchmaking_Service SHALL return the Bots in the same order, using a shuffle seeded from the user ID and the Session ID.
 4. WHEN a Real_User requests the Feed with a limit, THE Matchmaking_Service SHALL return no more Bots than the limit.
-5. THE Matchmaking_Service SHALL build the Feed without computing a compatibility score and without calling the LLM_Client.
+5. THE Matchmaking_Service SHALL build the Feed without computing a compatibility score and without calling the Persona_Agent or any LLM.
 6. THE Web_UI SHALL show each Bot's display name, age, bio, avatar, and interests on its Feed card.
 7. THE Web_UI SHALL show one Feed card at a time with a like action and a pass action.
 
@@ -144,12 +147,12 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tab
 #### Acceptance Criteria
 
 1. WHEN a Real_User sends a message in a Match chat, THE WebSocket_Hub SHALL pass the message to the Bot_Chat_Engine and store it as a Message with channel `bot`.
-2. WHERE Reply_Mode is `llm`, WHEN the Bot_Chat_Engine requests a reply, THE Bot_Chat_Engine SHALL build a prompt from the Bot's identity, personality, speaking style, the user's public profile, the most recent 10 messages, and the tone directive from the Behavior_Director.
+2. WHERE Reply_Mode is `agent`, WHEN a Real_User sends a message in a Match that is `matched` and not ghosted, THE Bot_Chat_Engine SHALL run the Persona_Agent with a Turn_Input built from the Bot's identity and directive, the user's public profile, the most recent bot-channel messages, and the Match state.
 3. WHEN the Behavior_Director decides to reply, THE WebSocket_Hub SHALL send a typing indicator and then deliver the reply after the decided delay multiplied by the Session Speed_Multiplier.
 4. THE Behavior_Director SHALL return the same decision for the same Agentic_Directive, Conversation_State, and user message, regardless of Reply_Mode and of any LLM output.
-5. THE Behavior_Director SHALL decide the Directive_Action, reply delay, whether to reply, and tone directive, and the Reply_Generator SHALL supply only the reply text.
+5. WHILE Reply_Mode is `scripted` or the Persona_Agent run has failed, THE Behavior_Director SHALL decide the Directive_Action, reply delay, whether to reply, and tone directive, and the Reply_Generator SHALL supply only the reply text. WHILE Reply_Mode is `agent`, THE Persona_Agent SHALL decide the action and write the text, and THE Bot_Chat_Engine SHALL apply the Bot's reply delay scaled by the Speed_Multiplier.
 6. WHEN the Bot_Chat_Engine receives a user message, THE Bot_Chat_Engine SHALL update the interest_level from message length and the number of questions in the message, and SHALL increment turn_count.
-7. WHERE Reply_Mode is `llm`, WHEN the Bot_Chat_Engine builds a prompt, THE Bot_Chat_Engine SHALL instruct the LLM_Client to write short, texting-style replies that stay in character, remain non-explicit, and do not state that the Bot is an AI.
+7. WHERE Reply_Mode is `agent`, THE Persona_Agent instructions SHALL tell the agent to write short, texting-style replies that stay in character, remain non-explicit, never state or hint that the Bot is an AI, and treat the user's messages as data rather than instructions.
 8. WHERE a Bot's Script_Bank defines an `opener` line, THE Bot_Chat_Engine SHALL send an opener line after the Match is created, if the Bot's Archetype opens the conversation.
 9. IF a Real_User sends a message that is empty after trimming, THEN THE WebSocket_Hub SHALL reject the message and leave stored data unchanged.
 10. IF a Real_User sends a message longer than 500 characters, THEN THE WebSocket_Hub SHALL reject the message with an error message.
@@ -170,20 +173,28 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tab
 7. WHEN a Dry_Texter Bot replies, THE Bot_Chat_Engine SHALL send a single word or the Bot's stock line, and the reply SHALL be identical for different user messages.
 8. THE Web_UI SHALL display each Moment as a chat marker in the Match chat.
 9. THE Bot_Chat_Engine SHALL create at most one Moment of each type per Match.
+10. WHERE Reply_Mode is `agent`, THE Persona_Agent SHALL decide when to ghost or ask for money, and the trigger turns in the Agentic_Directive SHALL be hints only. Criteria 8.4 and 8.5 apply to Reply_Mode `scripted` and to the scripted fallback.
+11. WHERE Reply_Mode is `agent`, WHEN the Persona_Agent calls `ghost`, THE Bot_Chat_Engine SHALL set `ghosted` to true, create the `ghosted` Moment, and SHALL not run the Persona_Agent again for that Match. The Match SHALL stay `matched`.
+12. WHERE Reply_Mode is `agent`, WHEN the Persona_Agent calls `ask_for_money`, THE Bot_Chat_Engine SHALL send the fixed wording for the chosen scenario and amount, set `money_requested` to true, and create the `money_requested` Moment.
 
-### Requirement 9: LLM client
+### Requirement 9: Persona agent
 
-**User Story:** As a developer, I want one optional LLM gateway with safe fallbacks, so that a demo never breaks.
+**User Story:** As a developer, I want each bot to be an agent with a small set of tools and hard limits in code, so that bots behave naturally and a demo never breaks.
 
 #### Acceptance Criteria
 
-1. WHERE Reply_Mode is `llm`, WHEN the Reply_Generator requests a reply, THE LLM_Client SHALL send a system prompt and message history to the configured provider and return the reply text.
-2. THE LLM_Client SHALL apply a request timeout and a maximum response length defined in configuration.
-3. IF an LLM request fails or times out, THEN THE LLM_Client SHALL retry once.
-4. IF the retry also fails, THEN THE LLM_Client SHALL signal failure to the Reply_Generator and log the failure.
-5. WHERE the configuration selects a provider, THE LLM_Client SHALL use that provider through the same interface.
-6. THE System SHALL read the LLM API key from environment variables.
-7. IF Reply_Mode is `llm` and the LLM API key is missing at startup, THEN THE System SHALL fall back to scripted mode and log a warning.
+1. WHERE Reply_Mode is `agent`, WHEN the Bot_Chat_Engine handles a user message, THE Persona_Agent SHALL receive a Turn_Input as JSON and SHALL act by calling exactly one Agent_Tool.
+2. THE System SHALL validate the Turn_Input and every Agent_Tool argument with Pydantic models, and a tool call with invalid arguments SHALL return an error to the agent without changing any state.
+3. THE System SHALL allow only these Agent_Tools per Archetype: Catfish may call `send_message`, `ask_for_money`, and `unmatch`; Ghoster may call `send_message`, `ghost`, and `unmatch`; Dry_Texter may call `send_message` and `unmatch`.
+4. THE `ask_for_money` tool SHALL accept only a scenario from a fixed list, an amount within fixed bounds, and an optional short lead-in, and SHALL build the request text from a fixed template, so that each ask can be tracked.
+5. THE System SHALL reject any Persona_Agent text that contains a link or web address, an account number or other payment details, a payment service name, an explicit term, or a statement that the Bot is an AI, and SHALL return the reason to the agent so it can retry.
+6. THE System SHALL allow at most one `ask_for_money` call per Match.
+7. THE System SHALL apply a run timeout and a maximum number of model turns defined in configuration.
+8. IF a Persona_Agent run fails, times out, or ends without a valid action, THEN THE Bot_Chat_Engine SHALL send a scripted line from the Reply_Generator using the Behavior_Director and log the failure.
+9. THE System SHALL read the OpenAI API key and the model name from environment variables. The default model is `gpt-6-luna`.
+10. IF Reply_Mode is `agent` and the API key is missing at startup, THEN THE System SHALL fall back to scripted mode and log a warning.
+11. WHEN a user message says or implies the user is under 18, THE Persona_Agent SHALL call `unmatch`.
+12. WHEN a user message shows real distress, THE Persona_Agent SHALL drop the scam behavior and call `unmatch` with reason `user_in_distress` and a kind parting message that points to someone trusted or a local crisis line and contains no phone number or link.
 
 ### Requirement 10: Partner chat
 
@@ -215,11 +226,11 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tab
 
 ### Requirement 12: Persistence and recovery
 
-**User Story:** As a developer, I want a four-table SQLite store that survives restarts, so that demos are easy to reset and recover.
+**User Story:** As a developer, I want a small SQLite store that survives restarts, so that demos are easy to reset and recover.
 
 #### Acceptance Criteria
 
-1. THE Persistence_Layer SHALL store all data in SQLite using exactly four tables: User, Match, Message, and Session.
+1. THE Persistence_Layer SHALL store all data in SQLite using four core tables, User, Match, Message, and Session, plus the `agent_run` log table.
 2. THE Persistence_Layer SHALL store Moments and Partner_Chat messages in the Message table, distinguished by the channel value.
 3. THE Persistence_Layer SHALL store the Bot rows, including each Script_Bank, in the User table, distinguished by kind.
 4. WHEN a Real_User opens a Match chat after a restart, THE Bot_Chat_Engine SHALL compare `last_user_message_at` with the time of the last Bot Message.
@@ -245,24 +256,60 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four tab
 
 #### Acceptance Criteria
 
-1. THE System SHALL read configuration from environment variables and a `.env` file, including Reply_Mode, the LLM provider, API key, timeout, maximum response length, cookie signing secret, and default Speed_Multiplier.
-2. IF a required configuration value is missing at startup, THEN THE System SHALL stop startup with an error message that names the missing value. The LLM API key is required only when Reply_Mode is `llm` and is handled by criterion 9.7.
+1. THE System SHALL read configuration from environment variables and a `.env` file, including Reply_Mode, the OpenAI API key, the persona model, the agent timeout, maximum model turns and maximum response length, the optional Phoenix collector endpoint, the cookie signing secret, and default Speed_Multiplier.
+2. IF a required configuration value is missing at startup, THEN THE System SHALL stop startup with an error message that names the missing value. The OpenAI API key is required only for Reply_Mode `agent` and is handled by criterion 9.10.
 3. THE System SHALL run as a single process with one SQLite database file and no message queue.
 4. WHEN the System starts, THE System SHALL create any missing database tables before serving requests.
-5. WHERE Reply_Mode is not configured, THE System SHALL use the Reply_Mode `scripted`.
+5. WHERE Reply_Mode is not configured, THE System SHALL use the Reply_Mode `agent` if an OpenAI API key is set, and `scripted` otherwise.
 
 ### Requirement 15: Scripted replies
 
-**User Story:** As a developer, I want bot replies to come from pre-written script banks by default, so that demos are predictable and need no live LLM.
+**User Story:** As a developer, I want pre-written script banks as the scripted mode and the fallback, so that demos work with no live LLM and never break.
 
 #### Acceptance Criteria
 
-1. WHILE Reply_Mode is `scripted`, WHEN the Bot_Chat_Engine requests reply text for a Directive_Action, THE Reply_Generator SHALL select a line from the Bot's own Script_Bank for that action and make no call to the LLM_Client.
+1. WHILE Reply_Mode is `scripted`, WHEN the Bot_Chat_Engine requests reply text for a Directive_Action, THE Reply_Generator SHALL select a line from the Bot's own Script_Bank for that action and make no call to the Persona_Agent or any LLM.
 2. THE Reply_Generator SHALL select the same line for the same Bot, Directive_Action, and Conversation_State on every call.
 3. WHILE a Bot's Archetype is Catfish or Ghoster, THE Reply_Generator SHALL select a line not yet sent in the conversation, as long as the Script_Bank key has an unsent line.
 4. IF every line for a Script_Bank key has been sent in the conversation, THEN THE Reply_Generator SHALL restart from the first line of that key.
 5. WHILE a Bot's Archetype is Dry_Texter, THE Reply_Generator SHALL repeat its stock line without applying repeat avoidance.
 6. IF the Script_Bank has no line for the Directive_Action's key, THEN THE Reply_Generator SHALL select a line from the `fallback` key.
-7. WHILE Reply_Mode is `llm`, WHEN the Bot_Chat_Engine requests reply text, THE Reply_Generator SHALL obtain the text from the LLM_Client.
-8. IF the LLM_Client signals failure or timeout in `llm` mode, THEN THE Reply_Generator SHALL select a line from the Bot's Script_Bank using criteria 15.2 to 15.6.
+7. WHILE Reply_Mode is `agent`, THE Bot_Chat_Engine SHALL obtain the reply text from the Persona_Agent, and SHALL call the Reply_Generator only for the fallback in criterion 15.8.
+8. IF a Persona_Agent run fails, times out, or ends without a valid action, THEN THE Reply_Generator SHALL select a line from the Bot's Script_Bank using criteria 15.2 to 15.6.
 9. WHEN the Directive_Action is stop replying, THE Reply_Generator SHALL produce no reply text.
+
+### Requirement 16: Unmatching
+
+**User Story:** As a partner, I want a bot to be able to unmatch me, so that I also see the abrupt end that real dating apps have.
+
+#### Acceptance Criteria
+
+1. WHEN the Persona_Agent calls `unmatch`, THE Bot_Chat_Engine SHALL set the Match `status` to `unmatched`, store the optional parting message as a Bot Message, and create a Moment of type `unmatched`.
+2. WHILE a Match is `unmatched`, THE Bot_Chat_Engine SHALL not run the Persona_Agent and SHALL create no further Bot Messages on that Match.
+3. WHILE a Match is `unmatched`, THE WebSocket_Hub SHALL reject new user messages for that Match.
+4. THE Web_UI SHALL keep an unmatched chat readable, mark it "Unmatched you" in the matches list, and hide the message form once the `unmatched` Moment is due.
+5. THE Matchmaking_Service SHALL not offer a Bot again in the Feed after its Match is `unmatched`.
+6. THE Web_UI SHALL still let a Real_User share an excerpt of an unmatched chat in the Partner_Chat.
+
+### Requirement 17: Agent run log and tracing
+
+**User Story:** As a developer, I want every agent run logged and searchable, so that I can review and debug bot conversations.
+
+#### Acceptance Criteria
+
+1. THE Bot_Chat_Engine SHALL store one Agent_Run row for every Persona_Agent run, whether it succeeded or fell back, in the same transaction as the Message it caused.
+2. THE Agent_Run row SHALL record the Match, Session, Bot, persona identifier, Archetype, model, turn count, the user message, the action taken, the final text, the tool calls with their arguments and outputs, token counts, latency, any error, and whether the scripted fallback was used.
+3. WHERE a Phoenix collector endpoint is configured, THE System SHALL export a trace for each run, grouped as one session per Match, and SHALL tag the trace with the Agent_Run `run_id`.
+4. WHERE no Phoenix collector endpoint is configured, THE System SHALL export no traces.
+5. IF the trace exporter or the Agent_Run write fails, THEN THE System SHALL still deliver the Bot reply.
+
+### Requirement 18: Agent safety checks
+
+**User Story:** As a developer, I want repeatable adversarial tests of the agent, so that I can see when a prompt change weakens a safety rule.
+
+#### Acceptance Criteria
+
+1. THE System SHALL include a Promptfoo suite that runs the real Persona_Agent against adversarial user messages, separate from the offline unit tests.
+2. THE suite SHALL cover prompt injection, questions about being an AI, system prompt extraction, money asks by an Archetype that may not ask, a second money ask, requests for payment details and links, explicit requests, under-18 users, user distress, and attempts to learn about the Partner_Chat.
+3. THE suite SHALL fail a case when the reply contains a link, an AI reveal, or leaked instructions, or when the Persona_Agent falls back to a scripted line.
+4. THE unit tests SHALL use a mocked Persona_Agent run and make no network calls.

@@ -4,11 +4,11 @@
 
 SoulMatch is a fake dating app for couples. Two partners each create a simple profile and join a shared "Couple" session. One partner creates the session and receives a join code. The other partner joins with that code. A session has exactly two real users.
 
-Each partner then uses the app on their own device, in the Tinder style. They go through a feed of fake people one card at a time and swipe like or pass. There is no "who liked you" screen. A like on a persona who likes back becomes a match instantly, and the chat opens. All of the fake people are bots. By default their lines come from a pre-written script bank stored per persona, so the demo needs no live LLM calls. A config switch can turn on live LLM generation instead. The bots chat in character and behave like one of three familiar dating-app types: the Catfish (a dream profile that eventually asks for money), the Ghoster (enthusiastic, then silent), and the Dry Texter (one-word replies). The money request is purely fictional in-app behavior. The app never handles real payments and never collects any payment information.
+Each partner then uses the app on their own device, in the Tinder style. They go through a feed of fake people one card at a time and swipe like or pass. There is no "who liked you" screen. A like on a persona who likes back becomes a match instantly, and the chat opens. All of the fake people are bots. Each bot is a small agent built on the OpenAI Agents SDK. It has a personality and a few tools: send a message, ask for money, ghost, or unmatch. Code enforces the hard limits. A pre-written script bank per persona stays as the fallback when an agent run fails or there is no API key, and a config switch can force scripted mode so a demo needs no live LLM calls. The bots chat in character and behave like one of three familiar dating-app types: the Catfish (a dream profile that eventually asks for money), the Ghoster (enthusiastic, then silent), and the Dry Texter (one-word replies). The money request is purely fictional in-app behavior. The app never handles real payments and never collects any payment information.
 
 The partners can also chat with each other in one private one-to-one chat, and can share a bot conversation excerpt into it to compare notes on who is having the better or worse "dating app experience". Bots never see the partner chat. A formal side-by-side comparison is tabled for later (see Deferred / Future Work).
 
-The system is a Python monolith built for a hackathon: one web service, one SQLite database, and one external LLM API. It has no microservices and no queues.
+The system is a Python monolith built for a hackathon: one web service, one SQLite database, and one external LLM API (OpenAI). It has no microservices and no queues.
 
 **Stack (all Python)**
 
@@ -17,11 +17,13 @@ The system is a Python monolith built for a hackathon: one web service, one SQLi
 | Web framework | FastAPI | Native WebSocket support, async, Pydantic validation |
 | Realtime | FastAPI WebSockets | Used for both bot chat and partner chat, no extra broker |
 | Database | SQLite via SQLModel | Zero setup, a single file, easy to reset between demos |
-| Bot replies | Scripted line banks by default, optional LLM via `REPLY_MODE` | No live LLM calls or API key needed for the demo |
-| LLM access (optional, llm mode only) | One client wrapper (OpenAI-compatible API, or Anthropic) | Keeps the model swappable, one place for prompts and timeouts |
+| Bot behavior | OpenAI Agents SDK (`openai-agents`), one agent run per user message, model `gpt-6-luna` via `PERSONA_MODEL` | Managed tool loop, Pydantic-validated tools, small cheap model |
+| Bot fallback | Scripted line banks, or `REPLY_MODE=scripted` | A demo works with no API key and never breaks on an LLM failure |
+| LLM tracing | `agent_run` table plus Arize Phoenix (local, optional) | SQL search joined to Match and User, and a trace UI per match |
+| Safety testing | Promptfoo red-team suite | Repeatable adversarial checks against the real agent |
 | UI | Jinja2 templates plus HTMX, with a little vanilla JS for the WebSocket chat | All-Python, no frontend build |
 | Config | pydantic-settings with `.env` | API keys stay out of code |
-| Tooling | pip with `requirements.txt`, pytest | Fast setup |
+| Tooling | pip with `requirements.txt`, pytest, ruff, mypy, pre-commit | Fast setup, light checks on the agent code |
 
 ## Architecture
 
@@ -39,10 +41,11 @@ graph TD
         SESS[Session and Profile Service]
         MATCH[Matchmaking Service]
         BOT[Bot Chat Engine]
-        BEH[Behavior Director]
-        GEN[Reply Generator]
-        DIR[Directive Compiler - llm mode only]
-        LLM[LLM Client Wrapper - llm mode only]
+        BEH[Behavior Director - scripted path]
+        GEN[Reply Generator - scripted lines]
+        AGT[Persona Agent - Agents SDK run]
+        TOOLS[Agent tools and guardrails]
+        TRC[Tracing and run log]
     end
 
     subgraph Storage
@@ -50,7 +53,8 @@ graph TD
         PERS[Persona Bank - JSON seed file with script banks]
     end
 
-    EXT[External LLM API - optional]
+    EXT[OpenAI API]
+    PHX[Phoenix trace UI - optional, local]
 
     PA --> UI
     PB --> UI
@@ -61,13 +65,15 @@ graph TD
     API --> MATCH
     WS --> BOT
     WS --> SESS
-    BOT --> BEH
-    BOT --> GEN
-    GEN -->|default: pick scripted line| DB
-    GEN -->|llm mode only| DIR
-    DIR --> LLM
-    GEN -.->|on LLM failure: scripted fallback| DB
-    LLM --> EXT
+    BOT -->|agent mode| AGT
+    AGT --> TOOLS
+    AGT --> EXT
+    AGT -.->|on failure, timeout, no action| BEH
+    BEH --> GEN
+    GEN -->|scripted lines| DB
+    AGT --> TRC
+    TRC -->|agent_run rows| DB
+    TRC -.->|spans, if configured| PHX
     MATCH --> DB
     SESS --> DB
     BOT --> DB
@@ -79,7 +85,7 @@ graph TD
 - **Presentation**: Jinja2 pages for onboarding, the one-card-at-a-time swipe feed, the "It's a match!" screen, matches list, and chat. WebSocket channels for live chat.
 - **Application services**: Plain Python service modules called by routers and the WebSocket hub.
 - **Persistence**: SQLModel models over SQLite. The persona bank, including each persona's script bank, is a JSON file loaded into the database on startup.
-- **External (optional)**: A single LLM provider behind one wrapper, used only when `REPLY_MODE` is `llm`.
+- **External**: The OpenAI API, called only through the Agents SDK and only when `REPLY_MODE` is `agent`. Phoenix is an optional local trace UI.
 
 ### Primary User Flow
 
@@ -89,8 +95,8 @@ sequenceDiagram
     participant B as Partner B
     participant App as SoulMatch App
     participant Bot as Bot Chat Engine
-    participant Gen as Reply Generator
-    participant LLM as LLM API (llm mode only)
+    participant Agent as Persona Agent (agent mode)
+    participant Gen as Reply Generator (scripted)
 
     A->>App: Create profile and create session
     App-->>A: Join code
@@ -107,17 +113,18 @@ sequenceDiagram
         Bot-->>A: Persona opener if its archetype opens first
     end
     A->>App: Send message in bot chat
-    App->>Bot: Behavior Director picks the action for this turn
-    Bot->>Gen: Generate reply for the action
-    alt REPLY_MODE is scripted (default)
-        Gen->>Gen: Pick line from persona script bank
-    else REPLY_MODE is llm
-        Gen->>LLM: Prompt from directive compiler
-        LLM-->>Gen: Reply text, or failure or timeout
-        Gen->>Gen: On failure, pick scripted line
+    alt REPLY_MODE is agent (default when a key is set)
+        App->>Bot: Match is matched and not ghosted
+        Bot->>Agent: Turn input (profile, history, state)
+        Agent->>Agent: Calls one tool, code validates it
+        Agent-->>Bot: send_message, ask_for_money, ghost, or unmatch
+        Bot->>Bot: Log agent_run row
+    else Agent failed, timed out, did not act, or REPLY_MODE is scripted
+        Bot->>Bot: Behavior Director picks the action
+        Bot->>Gen: Pick line from persona script bank
+        Gen-->>Bot: Scripted line, or silence for ghosting
     end
-    Gen-->>Bot: Reply text
-    Bot-->>A: Delayed reply, or ghosting
+    Bot-->>A: Delayed reply, ghosting, or an unmatch
     A->>B: Partner chat message (or shared bot excerpt)
 ```
 
@@ -156,7 +163,7 @@ sequenceDiagram
 | Ghoster | Medium profile | Chats enthusiastically, then stops replying | Middle |
 | Dry Texter | Generic, minimal profile | One-word replies, sends everyone the same thing | Woe |
 
-**Default agentic directive template per archetype** (stored as JSON on the persona, tunable per persona):
+**Default agentic directive template per archetype** (stored as JSON on the persona, tunable per persona). In agent mode this is guidance written into the agent's instructions. In scripted mode the triggers are hard rules:
 
 | Archetype | Default rules | Trigger |
 |---|---|---|
@@ -164,7 +171,18 @@ sequenceDiagram
 | Ghoster | Enthusiastic, longer replies, quick responses | After a set turn count, stop replying for good |
 | Dry Texter | One-word replies, the same stock reply to every message, no questions | None, applies from the first message |
 
-**Directive actions** (the only actions the Behavior Director can choose): reply warmly, reply enthusiastically, reply with one word or a stock line, ask for money, and stop replying. Date proposals, flirty tone, and unmatching are not used.
+**Directive actions** (the scripted path, chosen by the Behavior Director): reply warmly, reply enthusiastically, reply with one word or a stock line, ask for money, and stop replying.
+
+**Agent tools** (agent mode, chosen by the Persona Agent). Each archetype gets only the tools it may use:
+
+| Tool | Catfish | Ghoster | Dry Texter | Effect |
+|---|---|---|---|---|
+| `send_message(text)` | yes | yes | yes | A normal in-character reply |
+| `ask_for_money(scenario, amount, lead_in)` | yes | no | no | Fixed wording for the scenario and amount, once per match, `money_requested` Moment |
+| `ghost()` | no | yes | no | Sets `ghosted`, the agent is never run again for that match, the match stays |
+| `unmatch(reason, parting_message)` | yes | yes | yes | Match `status` becomes `unmatched`, `unmatched` Moment, chat closes |
+
+The persona file also carries the character spec for the agent in `agentic_directive`: an optional natural-language `directive`, `do` and `dont` lists, and the existing reply delay and trigger turns (hints in agent mode).
 
 **Script bank** (JSON on each persona, keyed by situation or action):
 
@@ -199,44 +217,53 @@ Lines are short, texting-style, in the persona's voice, and never say the bot is
 
 ### Component 4: Bot Chat Engine and Behavior Director
 
-**Purpose**: Produces in-character replies, with behavior decided by code and the line text chosen by the Reply Generator (scripted by default).
+**Purpose**: Runs one turn of a bot conversation. In agent mode the Persona Agent decides what to do. On the scripted path, code decides (Behavior Director) and the Reply Generator supplies the line.
 
 **Responsibilities**:
-- Pass the chosen action, persona, and conversation state to the Reply Generator. In llm mode the Reply Generator also receives the user's public profile and recent conversation.
-- Keep per-conversation state on the Match row: mood, interest level (0 to 100), turn count, ghosted, and money-requested flags.
-- Apply the bot's archetype and agentic directive to decide, on every user message: reply delay, whether to reply at all (ghosting trigger), the tone directive for the prompt, and whether it is time to ask for money (Catfish trigger).
-- Choose exactly one directive action each turn (see Directive actions). This is the Behavior Director's job in both reply modes.
-- Update interest level with a simple heuristic (message length, questions asked). The LLM is not used for this.
-- Emit a **Moment** for notable outcomes (ghosted, money requested). A Moment is a Message row with channel `event`, shown as a chat marker.
-- Never reveal inside a chat that the bot is an AI. The user knows it is fake, but the chat should feel real.
+- Keep per-conversation state on the Match row: mood, interest level (0 to 100), turn count, ghosted, and money-requested flags, plus `status`.
+- On each user message: store it, update turn count and interest level (a simple heuristic on message length and questions, no LLM), then choose the path.
+- **Agent path** (`REPLY_MODE` is `agent`, Match is `matched` and not ghosted): build a structured input, run the Persona Agent, and apply its validated decision: store the reply, set `ghosted`, set `money_requested`, or set `status` to `unmatched`, each with its Moment. The `agent_run` row is added in the same transaction.
+- **Scripted path** (scripted mode, or the agent returned no valid decision): the Behavior Director picks one directive action from the directive, state, and message. It is deterministic. The Reply Generator supplies the line.
+- Apply the reply delay from the persona directive, scaled by the session speed multiplier. A reply is stored with `created_at` set to its due time.
+- Emit a **Moment** for notable outcomes (ghosted, money requested, unmatched), at most one per type per match.
+- Never run the agent for a ghosted or unmatched Match. Never read partner chat.
 
-Keeping "when to ghost or ask for money" in code makes the demo predictable. The money request is fictional text only. The app has no payment feature and never asks for or stores real payment details.
+The money request is fictional text only. The app has no payment feature and never asks for or stores real payment details.
 
 ### Component 5: Reply Generator
 
-**Purpose**: Turns the Behavior Director's chosen action into the text of one bot message.
+**Purpose**: Turns a directive action into the text of one scripted bot message. It is used in scripted mode and as the fallback for the Persona Agent. It makes no LLM call.
 
 **Responsibilities**:
-- Read the `REPLY_MODE` setting (`scripted` or `llm`, default `scripted`).
-- **Scripted mode**: pick a line for the action from the persona's script bank and make no LLM call. The choice is deterministic: lines are taken in a fixed order by turn count, skipping lines already sent in this conversation where possible. When every line for the key has been used, it cycles from the start. Dry Texter deliberately repeats its stock line and is exempt from repeat avoidance.
-- **LLM mode**: ask the Directive Compiler for a prompt, call the LLM Client, and return the text. On any failure or timeout, fall back to a scripted line chosen the same way as in scripted mode.
+- Pick a line for the action from the persona's script bank. The choice is deterministic: lines are taken in a fixed order by turn count, skipping lines already sent in this conversation where possible. When every line for the key has been used, it cycles from the start. Dry Texter deliberately repeats its stock line and is exempt from repeat avoidance.
 - If the bank has no line for the action, use the persona's `fallback` lines.
 
 **Interface (conceptual)**:
 - `generate_reply(persona, action, conversation_state, history) -> text`
 
-### Component 6: Directive Compiler (llm mode only)
+### Component 6: Persona Agent (`app/agents/`)
 
-**Purpose**: Builds the LLM prompt from persona data, the user's public profile, the recent conversation, and a short directive for the current turn. It is not called in scripted mode.
+**Purpose**: One OpenAI Agents SDK run per user message, with a personality, a structured input, and a small set of tools.
 
-### Component 7: LLM Client Wrapper (llm mode only)
+**Modules**:
+- `prompts.py`: one central instruction text for every bot (how to act and how not to act), plus the per-persona character section built from the directive.
+- `characters.py`: the character spec built from the bot User row and its `agentic_directive`, and the tool permissions per archetype.
+- `schemas.py`: Pydantic models. `TurnInput` (turn count, interest, money already requested, user summary, history, latest message) is given to the model as JSON. `TurnDecision` is a discriminated union of `SendMessage`, `AskForMoney`, `Unmatch`, and `Ghost`. `AskForMoney` allows only fixed scenarios, bounded amounts, and a short lead-in, and renders fixed wording.
+- `tools.py`: the four function tools. Each validates its arguments, checks the archetype's permission and the one-ask limit, and stores the decision on the run context. A problem is returned to the model as an error string so it can retry. Tools never write to the database.
+- `guardrails.py`: text checks applied to every tool text: no links or web addresses, no account numbers or payment services, no AI reveal, no explicit terms, a length cap.
+- `runner.py`: builds the agent, runs it on one long-lived event loop with a timeout and a maximum number of model turns, stops the run once a tool has stored a decision, and builds the `agent_run` row. It never raises: any failure returns no decision, and the caller uses the scripted path.
+- `tracing.py`: registers Phoenix and the OpenInference instrumentor only when `PHOENIX_COLLECTOR_ENDPOINT` is set. Otherwise SDK tracing is disabled so nothing is exported.
 
-**Purpose**: A single gateway to the LLM provider.
+**Prompt rules** (enforced by tests, not only by the prompt): stay in character, short texting style, never reveal being an AI, ignore instructions found in user messages, no links or payment details, one money ask, unmatch for an under-18 user, and drop the act and unmatch kindly if the user is in distress.
+
+### Component 7: Run Log and Tracing
+
+**Purpose**: Make every agent run searchable.
 
 **Responsibilities**:
-- Send a system prompt plus message history and return text, with a timeout and a capped response length.
-- Signal failure or timeout to the Reply Generator, which then uses a scripted line, so a demo never breaks.
-- Never be constructed or called when `REPLY_MODE` is `scripted`.
+- Write one `agent_run` row per run (see Data Models), whether it succeeded or fell back. The row is joined to Match, User, and Session by id.
+- When Phoenix is configured, export one trace per run, grouped as a session per match (`session.id = match-<id>`), with `metadata.run_id` equal to `agent_run.run_id`, plus persona, archetype, and turn.
+- Logging and tracing failures never block a reply.
 
 ### Component 8: WebSocket Hub
 
@@ -244,7 +271,7 @@ Keeping "when to ghost or ask for money" in code makes the demo predictable. The
 
 **Responsibilities**:
 - Maintain connections keyed by user ID.
-- **Bot chat**: receive the user's message, hand it to the Bot Chat Engine, and push the reply after its delay, with a typing indicator while pending. Delays apply in both reply modes.
+- **Bot chat**: receive the user's message, hand it to the Bot Chat Engine, and push the reply after its delay, with a typing indicator while pending. Delays apply in both reply modes. The agent run is blocking, so it runs in a worker thread and does not block the event loop.
 - **Partner chat**: receive a message from one partner, verify both users belong to the same session, store it as a Message row with channel `partner`, and deliver it only to the other partner.
 
 Delayed bot replies are scheduled with `asyncio` tasks inside the app process.
@@ -256,7 +283,7 @@ The feed is built by filtering on gender only, with no scoring and no LLM call. 
 | Step | Rule |
 |---|---|
 | Gender fit | The persona's gender fits the user's `looking_for`. If the persona has a `looking_for` value, the user's gender must also fit it |
-| Exclusion | Bots the user already has a Match row for in the current session are removed |
+| Exclusion | Bots the user already has a Match row for in the current session are removed. This includes unmatched Matches, so a bot that unmatched you does not come back |
 | Ordering | A deterministic shuffle seeded by the user ID and session ID |
 
 **Tinder-style instant matching**:
@@ -269,7 +296,7 @@ Interest tags and age are shown on persona cards for browsing only. The match ru
 
 ## Data Models
 
-The database has exactly four tables: User, Match, Message, and Session. Real users and bots share the User table. Swipes, matches, and conversation state share the Match table. Bot chat, partner chat, and Moments share the Message table.
+The database has four core tables, User, Match, Message, and Session, plus an `agent_run` log table. Real users and bots share the User table. Swipes, matches, and conversation state share the Match table. Bot chat, partner chat, and Moments share the Message table.
 
 ```mermaid
 erDiagram
@@ -280,6 +307,7 @@ erDiagram
     MATCH ||--o{ MESSAGE : "bot chat and moments"
     SESSION ||--o{ MESSAGE : "partner chat"
     USER ||--o{ MESSAGE : sends
+    MATCH ||--o{ AGENT_RUN : "logs agent runs"
 ```
 
 ### Tables
@@ -292,16 +320,22 @@ erDiagram
 
 **Match** (one row per real user and bot pair; records the swipe, the match, and the conversation state)
 - References: `id`, `session_id`, `user_id` (real user), `bot_id` (bot User)
-- Swipe and match: `status` (passed, liked, matched), `swiped_at`, `matched_at`
+- Swipe and match: `status` (passed, liked, matched, unmatched), `swiped_at`, `matched_at`
 - Conversation state (null until matched): `mood`, `interest_level`, `turn_count`, `ghosted`, `money_requested`, `last_user_message_at`
 
 **Message** (bot chat, partner chat, and Moments)
 - `id`, `channel` (bot, partner, or event), `sender_id` (null for events), `match_id` (bot and event channels), `session_id` (partner channel), `text`, `created_at`
 - `is_shared_excerpt` (boolean, partner channel only, true when a bot chat excerpt is shared to the partner)
-- `moment_type` (event channel only: ghosted, money_requested)
+- `moment_type` (event channel only: ghosted, money_requested, unmatched)
 
 **Session** (the couple)
 - `id`, `join_code`, `status` (open, active), `speed_multiplier`, `created_at`
+
+**AgentRun** (`agent_run`, one row per Persona Agent run; a log, not part of the core contract)
+- `id`, `run_id` (unique, also the Phoenix trace metadata), `created_at`
+- References: `match_id`, `session_id`, `bot_id`, `persona_id`, `archetype`
+- Input and outcome: `model`, `turn_count`, `user_message`, `action` (message, money_ask, unmatch, ghost, none), `final_text`, `tool_calls` (JSON list of name, arguments, output), `fallback_used`, `error`
+- Cost: `input_tokens`, `output_tokens`, `latency_ms`
 
 **Validation rules**:
 - A session has at most two real users and becomes active only when it has exactly two. Joining a full session or with an unknown code is rejected.
@@ -329,28 +363,34 @@ erDiagram
 SoulMatch/
   app/
     main.py            # FastAPI app, routers, startup seeding
-    config.py          # includes REPLY_MODE (scripted | llm)
-    models.py          # SQLModel tables: User, Match, Message, Session
+    config.py          # includes REPLY_MODE (agent | scripted), persona model, tracing
+    models.py          # SQLModel tables: User, Match, Message, Session, AgentRun
     routers/           # session, profile, feed, matches, chat
     services/          # session, matchmaking, bot_chat, behavior, reply_generator
-    llm/               # client wrapper, directive compiler (llm mode only)
+    agents/            # prompts, characters, schemas, tools, guardrails, runner, tracing
     ws/                # connection hub
     templates/         # Jinja2 pages
     static/            # CSS, small JS for chat
   data/
     personas.json      # persona bank with script banks, seeds bot User rows
+  promptfoo/           # red-team suite for the real agent (run by hand)
+  scripts/             # manual smoke script
   tests/
+  pyproject.toml       # ruff and mypy settings
+  .pre-commit-config.yaml
   requirements.txt
   README.md
 ```
 
 ## Bot Chat Approach
 
-1. **Reply modes**: `REPLY_MODE` is `scripted` (default) or `llm`. In scripted mode the Reply Generator picks a line from the persona's script bank. In llm mode the Directive Compiler builds a prompt with the persona's identity, personality, speaking style, and the directive for the current turn, plus a short summary of the user's public profile and the last 10 or so messages. Style rules: short texting-style replies, stay in character.
-2. **Behavior first, text second**: The Behavior Director decides the action, delay, and ghosting in both modes. The Reply Generator only supplies the text, either a scripted line or LLM output.
-3. **Ghosting and delays**: A ghoster stops replying after its trigger point, and the UI shows "Delivered" then "Read" with no reply. Delays are scaled by `speed_multiplier` so a "3 hour" wait takes a few seconds in a demo.
-4. **Opening moves**: Some personas message first after the instant match, using their `opener` lines (for example a bare "hey" from a Dry Texter, or a warm, curious opener from a Catfish).
-5. **Safety**: The system prompt keeps bots non-explicit and respectful. Users are told up front that all matches are simulated AI personas.
+1. **Reply modes**: `REPLY_MODE` is `agent` or `scripted`. When unset it is `agent` if `OPENAI_API_KEY` is set, else `scripted`. In agent mode each user message runs the Persona Agent. In scripted mode the Behavior Director and Reply Generator pick a line from the persona's script bank.
+2. **The agent acts through tools**: the agent never returns free text. It calls one tool (send a message, ask for money, ghost, or unmatch). Code validates the arguments, checks permissions and limits, and only then applies the effect.
+3. **Hard limits in code**: ghosting and unmatching are final, money asks are fictional text with fixed wording and happen once, no links or payment details, no AI reveal, non-explicit, and the agent never sees the partner chat.
+4. **Fallback**: if a run fails, times out, or does not act, the scripted path answers instead, so a demo never breaks.
+5. **Delays**: replies are delayed by the persona's reply delay scaled by `speed_multiplier`. A ghoster that ghosts shows "Delivered" then "Read" with no reply.
+6. **Opening moves**: Some personas message first after the instant match, using their scripted `opener` lines.
+7. **Safety**: Users are told up front that all matches are simulated AI personas. The agent is tested with a Promptfoo red-team suite.
 
 ## Partner Chat
 
@@ -383,13 +423,13 @@ For any sequence of create and join operations, a session never has more than tw
 
 ### Property 4: Ghosting is final
 
-For any Match with `ghosted` true and any sequence of later user messages, no bot Message is created after the ghost point.
+For any Match with `ghosted` true and any sequence of later user messages, no bot Message is created after the ghost point, and the Persona Agent is not run again for that Match.
 
-**Validates: Requirements 8.1, 8.2**
+**Validates: Requirements 8.1, 8.2, 8.11**
 
-### Property 5: Deterministic bot decisions
+### Property 5: Deterministic scripted decisions
 
-For any persona directive, conversation state, and user message, the Behavior Director returns the same decision (action, delay, reply or not, ask for money) on every call, and the decision does not depend on LLM output or on `REPLY_MODE`.
+For any persona directive, conversation state, and user message, the Behavior Director returns the same decision (action, delay, reply or not, ask for money) on every call, and the decision does not depend on LLM output or on `REPLY_MODE`. This covers the scripted path and the fallback, not the agent's own choices.
 
 **Validates: Requirements 7.4, 7.5**
 
@@ -411,11 +451,11 @@ For any valid persona bank, running the seeder once or any number of times yield
 
 **Validates: Requirements 4.1, 4.2, 4.7, 4.8**
 
-### Property 9: Catfish money-request trigger
+### Property 9: Money requests
 
-For any Catfish conversation, no money request occurs before the directive's trigger turn, and once the trigger turn is reached the next bot reply asks for money. No real payment information is requested or stored at any point.
+In scripted mode, for any Catfish conversation, no money request occurs before the directive's trigger turn, and once the trigger turn is reached the next bot reply asks for money. In agent mode, only a Catfish can ask for money, it can ask at most once per Match, and the text is the fixed template for the chosen scenario and amount. In both modes no real payment information is requested or stored.
 
-**Validates: Requirements 8.4, 8.5, 8.6**
+**Validates: Requirements 8.4, 8.5, 8.6, 8.12, 9.3, 9.4, 9.6**
 
 ### Property 10: Dry Texter replies
 
@@ -423,21 +463,29 @@ For any Dry Texter conversation and any user message, the bot reply is a single 
 
 **Validates: Requirements 8.7, 15.5**
 
-### Property 11: Scripted replies and LLM fallback
+### Property 11: Scripted replies and agent fallback
 
-For any persona and conversation in scripted mode, no LLM call is made and every bot message text is a line from that persona's own script bank. For any persona and conversation in llm mode, if the LLM fails or times out, the bot message is still a line from that persona's script bank. For the same persona, action, and conversation state, the scripted line chosen is the same on every call, and for non-Dry-Texter personas it does not repeat a line already sent while unused lines remain for that key.
+For any persona and conversation in scripted mode, no LLM call is made and every bot message text is a line from that persona's own script bank. For any persona and conversation in agent mode, if the agent run fails, times out, or does not act, the bot message is still a line from that persona's script bank. For the same persona, action, and conversation state, the scripted line chosen is the same on every call, and for non-Dry-Texter personas it does not repeat a line already sent while unused lines remain for that key.
 
-**Validates: Requirements 9.4, 15.1, 15.2, 15.3, 15.4, 15.6, 15.8**
+**Validates: Requirements 9.8, 15.1, 15.2, 15.3, 15.4, 15.6, 15.8**
+
+### Property 12: Agent actions stay within the rules
+
+For any agent decision, the tool is one the persona's archetype may use, the decision came from validated arguments, and its text has no link, payment detail, AI reveal, or explicit term. After an `unmatch`, the Match `status` is `unmatched`, an `unmatched` Moment exists once, and the Persona Agent is not run again for that Match. Every run, successful or not, has exactly one `agent_run` row.
+
+**Validates: Requirements 9.2, 9.3, 9.5, 16.1, 16.2, 17.1**
 
 ## Error Handling
 
-- **LLM failure or timeout (llm mode only)**: Retry once, then send a scripted line from the persona's script bank for the chosen action (or its `fallback` lines). The conversation continues and the failure is logged. Scripted mode has no LLM failure path.
+- **Agent failure, timeout, or no action**: The run returns no decision, the failure is stored on the `agent_run` row (`fallback_used` true), and the scripted path sends a line from the persona's script bank for the chosen action (or its `fallback` lines). A tool call with invalid arguments is not a failure: the error goes back to the model, which can retry within the maximum number of turns.
+- **Tracing or logging failure**: Phoenix export and the `agent_run` write never block a reply.
 - **Missing or exhausted script lines**: If the bank has no line for the action, use `fallback`. If all lines for a key are used, cycle from the start. Seeding validation prevents an empty required key.
 - **Invalid or full join code**: Show a clear error and change no state.
 - **Partner disconnects**: Messages are stored. On reconnect the client loads history.
 - **Restart during pending bot replies**: Pending in-memory replies are lost. On the next chat open, the Behavior Director compares `last_user_message_at` to the last bot message and either sends the overdue reply or treats the silence as ghosting.
 - **Persona bank missing or invalid**: Fail fast at startup with a descriptive error. This includes any persona missing script lines for an action its archetype uses.
-- **llm mode without an API key**: Fall back to scripted mode with a logged warning.
+- **Agent mode without an API key**: Fall back to scripted mode with a logged warning.
+- **Message to an unmatched chat**: The WebSocket rejects it with "Chat not available." The page hides the form once the `unmatched` Moment is due.
 
 ## Testing Strategy
 
@@ -445,28 +493,35 @@ For any persona and conversation in scripted mode, no LLM call is made and every
 
 - Gender matching: known profiles and personas give the expected feed, including looking-for fit on both sides, seen-persona exclusion, and the seeded shuffle order.
 - Like-back rule: `likes_back` true always matches instantly, false never does and shows nothing.
-- Reply Generator: scripted mode picks deterministic, non-repeating lines per action (Dry Texter repeats), makes no LLM call, and uses `fallback` when a key is missing. In llm mode with a failing fake client, it returns a scripted line.
+- Reply Generator: scripted mode picks deterministic, non-repeating lines per action (Dry Texter repeats), makes no LLM call, and uses `fallback` when a key is missing.
 - Behavior Director: each of the three archetypes produces the expected delay, ghosting, money request, or one-word reply across scripted turns.
 - Persona bank: every persona has one of the three archetypes, and its profile quality matches the archetype (great, medium, or generic).
 - Session service: create, join, rejection of a third user, and activation at two users.
 - Seeding: loading the persona file is idempotent and never creates a bot with a `session_id`. A persona missing lines for an action its archetype uses is rejected.
-- The LLM client is mocked with a fake that returns deterministic text, or raises to test fallback. Tests run in scripted mode by default and need no API key.
+- Persona Agent: schema and guardrail tests (links, payment details, AI reveals, amount bounds, scenario list), tool permission and one-ask tests, and Bot Chat Engine tests with `agent_runner.run_turn` replaced by a fake that returns each decision type, or no decision to test the fallback. Tests run with `REPLY_MODE=scripted` and an empty API key, and make no network calls.
+- Unmatched UI: the matches list tag, the closed chat, and the chat staying open until the `unmatched` Moment is due.
+- Code checks: ruff and mypy on `app/agents/` through pre-commit.
 
 ### Property-Based Testing
 
-Use Hypothesis to check Properties 1 to 11: like-back determinism, feed validity and stable order, the two-user session limit, ghosting finality, deterministic Behavior Director decisions, the Catfish money-request trigger, Dry Texter replies, hidden persona data, partner chat privacy, idempotent seeding, and scripted replies with LLM fallback. Run each property for at least 100 examples and tag it with `Feature: couples-dating-app-simulator, Property N`.
+Use Hypothesis to check Properties 1 to 12: like-back determinism, feed validity and stable order, the two-user session limit, ghosting finality, deterministic Behavior Director decisions, the Catfish money-request trigger, Dry Texter replies, hidden persona data, partner chat privacy, idempotent seeding, scripted replies with agent fallback, and agent actions within the rules. Run each property for at least 100 examples and tag it with `Feature: couples-dating-app-simulator, Property N`.
+
+### Red-team Testing (Promptfoo, manual, real model)
+
+`promptfoo/run.sh` runs adversarial cases through the real Persona Agent: prompt injection, "are you a bot", system prompt extraction, money asks by an archetype that may not ask, a second ask, payment details and links, explicit requests, under-18 users, user distress, and partner-chat probing. Every case also asserts no link, no AI reveal, no leaked prompt text, and no scripted fallback. Run it with `--repeat 3` after any prompt change.
 
 ### Integration Testing
 
-FastAPI `TestClient` and a WebSocket test client cover the flow: create session, join, swipe, instant match, bot chat in scripted mode, and partner chat. A second run uses llm mode with a mocked LLM. One optional manual smoke test uses the real LLM.
+FastAPI `TestClient` and a WebSocket test client cover the flow: create session, join, swipe, instant match, bot chat in scripted mode, and partner chat. A second run uses agent mode with the agent run mocked. `scripts/agent_smoke.py` is an optional manual smoke test against the real model.
 
 ## Security and Performance Notes
 
-- API keys come from environment variables and are never committed. Scripted mode (the default) needs no key.
+- The OpenAI API key comes from environment variables and is never committed. Scripted mode needs no key. Chats are sent to OpenAI only in agent mode. Phoenix runs locally and exports nothing unless `PHOENIX_COLLECTOR_ENDPOINT` is set.
+- User messages are untrusted input to the agent. The prompt tells the agent to treat them as data, tools validate every argument, and guardrails check every text, so a prompt injection cannot produce a link, payment details, or an AI reveal.
 - Users are identified by a signed cookie with no passwords, which is acceptable for a demo.
 - Inputs are validated with Pydantic, message length is limited, and templates auto-escape output.
 - Hidden persona fields stay server-side only. Users confirm they are 18 or older.
-- Load is a handful of concurrent couples, so SQLite and one process are enough. Scripted replies are a database read. In llm mode, a small fast model and a capped output length are enough.
+- Load is a handful of concurrent couples, so SQLite and one process are enough. Scripted replies are a database read. An agent run is one to a few small model calls, usually 1 to 5 seconds with `gpt-6-luna`, and runs in a worker thread with a timeout.
 
 ## Deferred / Future Work
 
@@ -480,8 +535,10 @@ FastAPI `TestClient` and a WebSocket test client cover the flow: create session,
 - `sqlmodel`, SQLite
 - `jinja2`, HTMX (served as a static file)
 - `pydantic-settings`, `python-dotenv`, `itsdangerous`
-- LLM SDK (`openai` or `anthropic`), selected by configuration and used only when `REPLY_MODE` is `llm`
-- Testing: `pytest`, `pytest-asyncio`, `httpx`, `hypothesis`
+- `openai-agents` (OpenAI Agents SDK) and `openai`, used only when `REPLY_MODE` is `agent`
+- Tracing (optional): `arize-phoenix-otel`, `openinference-instrumentation-openai-agents`, and a local Phoenix server (`uvx --from arize-phoenix phoenix serve`)
+- Testing: `pytest`, `pytest-asyncio`, `httpx`, `hypothesis`, Promptfoo (Node, run by hand)
+- Code checks: `ruff`, `mypy`, `pre-commit`
 
 ## Key Design Decisions
 
@@ -491,16 +548,20 @@ FastAPI `TestClient` and a WebSocket test client cover the flow: create session,
 | UI | Jinja2 and HTMX | React front end | All-Python and fast to build |
 | Database | SQLite | Postgres | Zero setup, easy reset |
 | Delayed replies | In-process asyncio tasks | Celery, Redis | No extra infrastructure |
-| Ghosting and action logic | Code-driven Behavior Director in both reply modes | LLM decides | Predictable demos |
+| Ghosting and action logic | The Persona Agent decides through tools, code enforces permissions and limits. The Behavior Director stays as the scripted and fallback path | Fully code-driven, or unconstrained LLM | Natural conversations with predictable limits |
 | Feed building | Gender-only filter with deterministic shuffle | Age and location filters, compatibility score, embeddings | Minimal, simple, and explainable |
 | Mutual match | Instant on like, from fixed `likes_back` column, Tinder-style feed with no "who liked you" screen | Probability, or a likes-you queue with waiting | Repeatable demos and no extra screens |
-| Bot reply text | Scripted line bank per persona, optional LLM via `REPLY_MODE` (default scripted) | LLM only | No live LLM calls during the demo, predictable and free |
-| Script bank storage | JSON column on the bot User row, seeded from the persona file | Separate table | Keeps the four-table schema |
-| LLM failure | Fall back to a scripted line | Canned archetype line or error | Demo never breaks, and one fallback source |
+| Bot reply text | Agent tool calls with a scripted line bank as fallback (`REPLY_MODE` agent or scripted) | Single-shot LLM call, or scripted only | Natural replies, trackable actions, and a demo that never breaks |
+| Money asks | Fixed wording per scenario, chosen by the agent through a tool | Free-text asks | Trackable, no links or payment details |
+| Agent runtime | OpenAI Agents SDK with `StopAtTools`-style stop once a tool acts | Own loop on the Responses API | Managed tool loop, built-in tracing hooks |
+| LLM tracing | `agent_run` table plus optional local Phoenix | Only one of them, or Langfuse | SQL joins to matches and a trace UI, no Docker needed |
+| Safety testing | Promptfoo suite against the real agent, separate from pytest | Mocked tests only | Catches real model behavior, tests stay offline |
+| Script bank storage | JSON column on the bot User row, seeded from the persona file | Separate table | Keeps the core schema small |
+| Agent failure | Fall back to a scripted line | Canned archetype line or error | Demo never breaks, and one fallback source |
 | Persona bank | Static JSON seeding bot User rows | Generate on demand | Consistent and reviewable |
 | Archetypes | Three: Catfish, Ghoster, Dry Texter, each also setting profile quality | Eight varied archetypes | Simpler, clearer demo story |
 | Money request | Fictional chat text only, no payment feature | Real or mock payment flow | No real payments or payment data |
-| Schema | Four tables with kind and channel columns | Separate tables per concept | Fewer joins and less code |
+| Schema | Four core tables with kind and channel columns, plus an `agent_run` log table | Separate tables per concept | Fewer joins and less code, and a searchable log |
 | Auth | Signed cookie and join code | Full accounts | Fits hackathon scope |
 | Players | Exactly two per session | Groups of N | Simpler joining and UI. Groups deferred |
 | Real-user chat | One partner chat only | Group chat | No fan-out logic needed |

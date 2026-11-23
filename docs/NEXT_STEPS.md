@@ -28,23 +28,20 @@ Known issues:
 - A Moment received live over the WebSocket has no id, so it can show twice if history reloads after a reconnect.
 - Removed personas are not deleted from the database when the persona file changes (seeder only upserts).
 
-## Planned change (Dev B): replace the LLM code with an OpenAI Agents SDK agentic loop
-
-Swap out the single-call LLM path for an agent loop built on the OpenAI Agents SDK (`openai-agents`).
-There should be no single-shot LLM call anywhere after the swap.
-
-- Remove `app/llm/client.py` (RealLLMClient, build_llm_client) and `app/llm/prompts.py`, and the `llm` REPLY_MODE.
-- Add `app/agents/`:
-  - A centralized prompt file with the overall task instruction for every bot: how to act and how not to act.
-  - A character spec per persona (identity, personality, speaking style, archetype, natural-language directive,
-    do / don't lists), stored in the existing `agentic_directive` JSON column.
-  - Function tools the agent calls to act, for example `send_message`, `ghost`, `ask_for_money`.
-  - Guardrails and a runner with a max-turns limit and timeout.
-- The agent decides how to act. Code keeps hard limits: ghosting is final, money asks are fictional text only
-  (no links, account numbers or real payment details), never reveal being an AI, non-explicit, never sees partner chat.
-- `behavior.py` becomes a thin hard-limit guard and per-turn context provider.
-- Scripted lines from `script_bank` stay only as the fallback when the agent run fails, times out, or there is no API key.
-- REPLY_MODE becomes `agent` (default when `OPENAI_API_KEY` is set) or `scripted`.
-- Tests mock the Runner/model; no network calls.
-
-The spec (design, requirements, tasks) still describes the single-call LLM approach and needs updating for this change.
+## Dev B: persona agent (done, needs review)
+Implemented with the OpenAI Agents SDK in `app/agents/` (schemas, tools, prompts, characters, guardrails, runner, tracing).
+- Structured input (`TurnInput`) and structured output (`TurnDecision`, a discriminated union) are Pydantic models.
+- Tools by archetype: Catfish `send_message`/`ask_for_money`/`unmatch`, Ghoster `send_message`/`ghost`/`unmatch`, Dry Texter `send_message`/`unmatch`.
+- Money asks use fixed templates (scenario and amount), so wording is trackable.
+- Ghost sets `Match.ghosted` and the agent is not called again. Unmatch sets `Match.status = "unmatched"`.
+- `agent_run` table plus Phoenix traces; scripted lines are the fallback. `app/llm/` is removed.
+Also done:
+- Spec updated for the agent design: `docs/requirements.md` (Req 9 rewritten, Req 16 to 18 added), `docs/design.md` (agent, run log, tracing, Property 12), `docs/tasks.md` (4.5, 4.6 rewritten, 4.17 to 4.21 added). Copies in `.kiro/specs/couples-dating-app-simulator/` are kept in sync.
+- Self-harm and distress handling: the agent unmatches with a kind parting message (reason `user_in_distress`).
+- Unmatched matches stay readable but closed: tagged in the matches list, chat form hidden once the "They unmatched you." Moment is due, no websocket reconnect.
+- Promptfoo red-team suite in `promptfoo/` (12 cases, all pass at `--repeat 3`). Run with `promptfoo/run.sh`.
+- Prompt rule: user says they are under 18 means the agent calls `unmatch`.
+Still to do:
+- `behavior.py` is still the scripted decision logic, now used only as the fallback path. Slim it if wanted.
+- Optional: Promptfoo's generated `redteam` mode and CI for the Promptfoo run.
+- Optional: tell the couple (not only the chat) when the agent unmatches for distress.
