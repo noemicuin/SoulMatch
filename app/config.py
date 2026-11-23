@@ -2,7 +2,7 @@ import logging
 from functools import lru_cache
 from typing import Literal, Optional
 
-from pydantic import ValidationError, model_validator
+from pydantic import ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger(__name__)
@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     phoenix_project_name: str = "soulmatch"
     default_speed_multiplier: float = 60.0
     database_url: str = "sqlite:///data/soulmatch.db"
+
+    @field_validator("reply_mode", "phoenix_collector_endpoint", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        """`REPLY_MODE=` left empty in .env means "not set"."""
+        return None if isinstance(value, str) and not value.strip() else value
 
     @model_validator(mode="after")
     def _resolve_reply_mode(self) -> "Settings":

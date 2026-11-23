@@ -2,32 +2,46 @@
 
 A fake dating app for couples. Two partners join one session, swipe on simulated personas, chat with the ones they match, and chat with each other. All profiles are simulated AI characters, and chats can include scam-like behaviour (ghosting, money requests) so couples can talk about it together.
 
-## Setup
-
+## Quick start: open the app and try it
+You need Python 3.11 or newer. `OPENAI_API_KEY` must be set in your shell for agent mode. Check with `echo ${OPENAI_API_KEY:0:7}`, which should print the start of a key. Without a key the app still works in scripted mode.
 ```bash
+# 1. one-time setup
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env      # then set COOKIE_SECRET to a long random string
-```
+cp .env.example .env
+# put a random cookie secret in .env (any long random string works)
+sed -i '' "s/COOKIE_SECRET=change-me/COOKIE_SECRET=$(python -c 'import secrets;print(secrets.token_hex(24))')/" .env   # macOS; on Linux drop the '' after -i
 
-## Run
-
-```bash
+# 2. start the app
 uvicorn app.main:app --reload
 ```
+Open http://127.0.0.1:8000. The database (`data/soulmatch.db`) and the 36 personas are created on first start. To reset everything, stop the app and delete `data/soulmatch.db`.
+Agent mode is on when `OPENAI_API_KEY` is set. Force the offline scripted replies with `REPLY_MODE=scripted` in `.env`.
 
-Open http://127.0.0.1:8000. The database (`data/soulmatch.db`) and the persona seed data are created on first start.
+### Try it with two people
+The user is identified by a signed cookie, so use two different browsers (or one normal and one private window).
+1. **Browser A**: tick the 18+ and simulated-AI boxes, fill in a profile, choose "Start a session" and submit. A join code appears.
+2. **Browser B**: onboard the same way, choose "Join with a code" and enter the code.
+3. Each of you opens **Browse** and swipes. Like several people. Only some personas like back, and those give "It's a match!".
+4. Open a match from **Matches** and chat. Each persona is one of three types:
+   - **Catfish** (great profile): warm and curious, then asks for money around message 4 to 7. Look for the "They asked you for money." marker.
+   - **Ghoster** (medium profile): enthusiastic, then goes quiet. Your last message shows "Delivered", then "Read", with no reply, and a "You've been ghosted." marker.
+   - **Dry Texter** (generic profile): one-word replies.
+   Any of them can unmatch you if you are rude. A match that unmatched you stays in the list with an "Unmatched you" tag and the form is hidden.
+5. Try asking to meet up or video call. The persona should reschedule, deflect or go quiet, never agree.
+6. Open **Partner chat** in the top bar to talk to your partner, and use **Share** on a message to send an excerpt there.
 
-## Try it with two people
+Replies are delayed to feel real, but the delay is divided by `DEFAULT_SPEED_MULTIPLIER` (60 by default), so a 20 second delay takes under a second. Lower it in `.env` to see slower replies.
 
-Use two different browsers or browser profiles (the user is identified by a signed cookie).
-
-1. Browser A: complete onboarding (18+ confirmation, simulated-AI acknowledgement) and create a session. A join code is shown.
-2. Browser B: onboard and join with that code.
-3. Each person swipes on their own feed. Likes on some personas turn into matches ("It's a match!").
-4. Open a match to chat with the persona. Moments such as ghosting or a money request can appear.
-5. Open the partner chat to talk with your partner. You can share an excerpt from a persona chat there.
+### See what the agent did
+- Every agent run is a row in the `agent_run` table:
+  ```bash
+  sqlite3 data/soulmatch.db "select id, match_id, archetype, action, fallback_used, error, final_text from agent_run order by id desc limit 10"
+  ```
+  `fallback_used = 1` means the agent failed and a scripted line was sent. The `error` column says why.
+- For a visual trace UI see **Traces** below.
+- `python -m scripts.agent_smoke` runs a few real agent turns in the terminal with no web app.
 
 ## Reply mode
 Set `REPLY_MODE` in `.env`:

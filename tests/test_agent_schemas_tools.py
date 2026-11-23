@@ -88,3 +88,14 @@ def test_unmatch_accepts_distress_reason():
 def test_distress_unmatch_requires_parting_message():
     with pytest.raises(ValidationError):
         Unmatch(reason="user_in_distress")
+
+
+def test_blank_env_values_count_as_unset(monkeypatch):
+    from app import config
+
+    monkeypatch.setenv("REPLY_MODE", "")
+    monkeypatch.setenv("PHOENIX_COLLECTOR_ENDPOINT", "")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    config.get_settings.cache_clear()
+    s = config.get_settings()
+    assert s.reply_mode == "scripted" and s.phoenix_collector_endpoint is None
