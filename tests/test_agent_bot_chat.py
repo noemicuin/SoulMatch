@@ -48,7 +48,7 @@ def test_agent_message_is_stored_and_logged(db_session, monkeypatch):
     seen = fake_run(monkeypatch, SendMessage(text="lol nice"))
     acts = bot_chat.handle_user_message(m, "hello there?", db_session)
     assert kinds(acts) == ["typing", "message"] and acts[1].text == "lol nice"
-    assert acts[1].delay_seconds == pytest.approx(10.0)
+    assert acts[1].delay_seconds == pytest.approx(10.0, abs=0.5)  # minus the time the run took
     assert [h.speaker for h in seen["input"].history] == ["you"]  # opener only, not the new message
     assert seen["input"].latest_user_message == "hello there?"
     assert db_session.exec(select(AgentRun)).one().match_id == m.id
@@ -96,3 +96,18 @@ def test_agent_failure_falls_back_to_scripted(db_session, monkeypatch):
     acts = bot_chat.handle_user_message(m, "hi", db_session)
     assert acts[1].text == "k"  # scripted one_word_or_stock line
     assert db_session.exec(select(AgentRun)).one().fallback_used
+
+
+def test_reply_wait_is_randomised_and_capped(monkeypatch):
+    monkeypatch.setenv("REPLY_JITTER", "true")
+    get_settings.cache_clear()
+    monkeypatch.setattr(bot_chat.random, "random", lambda: 0.5)  # not distracted
+    monkeypatch.setattr(bot_chat.random, "uniform", lambda a, b: 1.5)
+    # 30s / speed 6 = 5s, x1.5 = 7.5s, plus 50 chars of typing at 0.04 = 2s
+    assert bot_chat._reply_wait(30, 6, "x" * 50) == pytest.approx(9.5)
+    monkeypatch.setattr(bot_chat.random, "random", lambda: 0.0)  # distracted
+    assert bot_chat._reply_wait(90, 6, "x" * 50) == bot_chat.MAX_WAIT_SECONDS
+
+
+def test_reply_wait_is_exact_without_jitter():
+    assert bot_chat._reply_wait(30, 6, "x" * 50) == pytest.approx(5.0)

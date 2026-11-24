@@ -10,6 +10,7 @@ due (now + decided delay / session speed multiplier). Chat history is ordered by
 restart (see ``Message.created_at`` use in overdue-reply recovery, task 4.9).
 Partner_Chat messages are never read here: history is limited to ``channel == "bot"``.
 """
+import random
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -34,6 +35,11 @@ MOMENT_UNMATCHED = "unmatched"
 INITIAL_MOOD = "neutral"
 INITIAL_INTEREST = 50.0
 HISTORY_LIMIT = 50
+TYPING_SECONDS_PER_CHAR = 0.04  # a 75 character reply adds about 3 seconds
+JITTER_RANGE = (0.6, 1.8)
+DISTRACTED_CHANCE = 0.12  # now and then the persona takes much longer to answer
+DISTRACTED_FACTOR = 2.5
+MAX_WAIT_SECONDS = 25.0
 
 
 @dataclass
@@ -63,6 +69,19 @@ def _speed(s: DBSession, match: Match) -> float:
     sess = s.get(CoupleSession, match.session_id)
     value = float(sess.speed_multiplier) if sess and sess.speed_multiplier else 1.0
     return value if value > 0 else 1.0
+
+
+def _reply_wait(base_delay: float, speed: float, text: str = "") -> float:
+    """Seconds before a bot reply shows: the persona's delay scaled by the session speed.
+    With ``reply_jitter`` on it also gets a random factor, an occasional long pause, and
+    typing time for the length of the text, capped at MAX_WAIT_SECONDS."""
+    wait = max(0.0, base_delay) / speed
+    if get_settings().reply_jitter:
+        wait *= random.uniform(*JITTER_RANGE)
+        if random.random() < DISTRACTED_CHANCE:
+            wait *= DISTRACTED_FACTOR
+        wait = min(MAX_WAIT_SECONDS, wait + len(text) * TYPING_SECONDS_PER_CHAR)
+    return wait
 
 
 def _aware(dt: datetime) -> datetime:
@@ -158,8 +177,19 @@ def _agent_actions(s: DBSession, row: Match, bot: User, text: str, now: datetime
     decision = result.decision
     if decision is None:
         return None
-    wait = max(0.0, build_character(bot).reply_delay_seconds) / _speed(s, row)
-    due = now + timedelta(seconds=wait)
+    reply_text = (
+        decision.text
+        if isinstance(decision, SendMessage)
+        else decision.render()
+        if isinstance(decision, AskForMoney)
+        else decision.parting_message
+        if isinstance(decision, Unmatch)
+        else ""
+    )
+    total = _reply_wait(build_character(bot).reply_delay_seconds, _speed(s, row), reply_text)
+    due = now + timedelta(seconds=total)
+    # The model already took some of that time, so only wait for the rest.
+    wait = max(0.0, total - (_now() - now).total_seconds())
     actions: list[BotAction] = []
 
     def store(reply: str) -> None:
@@ -251,7 +281,7 @@ def handle_user_message(match: Match, text: str, db: Optional[DBSession] = None)
                 return agent_actions
         decision = behavior.decide(_directive(bot), _state(row), text)
         speed = _speed(s, row)
-        wait = max(0.0, decision.delay_seconds) / speed
+        wait = _reply_wait(decision.delay_seconds, speed)
         actions: list[BotAction] = []
 
         if not decision.reply:
@@ -269,6 +299,7 @@ def handle_user_message(match: Match, text: str, db: Optional[DBSession] = None)
         history = _history(s, row.id)
         reply = reply_generator.generate_reply(bot, decision.action, _state(row), history)
         if reply:
+            wait = _reply_wait(decision.delay_seconds, speed, reply)
             due = now + timedelta(seconds=wait)
             msg = Message(channel=BOT_CHANNEL, sender_id=bot.id, match_id=row.id,
                           session_id=row.session_id, text=reply, created_at=due)

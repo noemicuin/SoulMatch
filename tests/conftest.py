@@ -3,6 +3,7 @@ import os
 # Required config must exist before app modules are imported.
 os.environ.setdefault("COOKIE_SECRET", "test-secret")
 os.environ.setdefault("REPLY_MODE", "scripted")
+os.environ.setdefault("REPLY_JITTER", "false")  # exact delays in tests
 
 import pytest
 from sqlalchemy.pool import StaticPool

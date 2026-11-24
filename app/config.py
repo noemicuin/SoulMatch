@@ -31,7 +31,9 @@ class Settings(BaseSettings):
     # Local trace UI (Arize Phoenix). Tracing is off when unset.
     phoenix_collector_endpoint: Optional[str] = None
     phoenix_project_name: str = "soulmatch"
-    default_speed_multiplier: float = 60.0
+    default_speed_multiplier: float = 6.0
+    # Randomise reply timing (random factor, occasional long pause, typing time).
+    reply_jitter: bool = True
     database_url: str = "sqlite:///data/soulmatch.db"
 
     @field_validator("reply_mode", "phoenix_collector_endpoint", mode="before")

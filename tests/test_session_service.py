@@ -15,7 +15,7 @@ def profile(name="A", gender="female", looking_for="male", age=25):
 
 def test_create_and_join(db_session):
     s, creator = create_session(profile(), db=db_session)
-    assert s.status == "open" and creator.role == "creator" and s.speed_multiplier == 60.0
+    assert s.status == "open" and creator.role == "creator" and s.speed_multiplier == 6.0
     s2, partner = join_session(s.join_code.lower(), profile("B", "male", "female"), db=db_session)
     assert s2.status == "active" and partner.role == "partner" and partner.session_id == s.id
 
