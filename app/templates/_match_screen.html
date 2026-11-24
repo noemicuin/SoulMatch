@@ -1,6 +1,7 @@
+{% from "_avatar.html" import avatar_content %}
 <div class="match-screen center">
   <h1>It's a match!</h1>
-  <div class="avatar big">{% if bot.avatar %}{{ bot.avatar }}{% else %}{{ bot.display_name[:1] }}{% endif %}</div>
+  <div class="avatar big">{{ avatar_content(bot) }}</div>
   <p>You and <strong>{{ bot.display_name }}</strong> liked each other.</p>
   <a class="btn primary" href="/chat/{{ match.id }}">Send a message</a>
   <a class="btn" href="/browse">Keep swiping</a>

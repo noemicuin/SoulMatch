@@ -19,7 +19,7 @@ def _bot() -> User:
 
 def test_bot_serializer_exposes_only_public_fields():
     out = serialize_bot(_bot())
-    assert set(out) == {"id", "display_name", "age", "bio", "avatar", "interests"}
+    assert set(out) == {"id", "display_name", "age", "bio", "avatar", "interests", "photos"}
     assert not HIDDEN & set(out)
 
 

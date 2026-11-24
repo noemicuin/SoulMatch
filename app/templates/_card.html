@@ -1,6 +1,17 @@
 {% if card %}
 <article class="card">
-  <div class="avatar">{% if card.avatar %}{{ card.avatar }}{% else %}{{ card.display_name[:1] }}{% endif %}</div>
+  {% if card.photos %}
+  <div class="card-photos">
+    {% for ph in card.photos %}<img class="card-photo{% if loop.first %} active{% endif %}" src="/static/{{ ph }}" alt="{{ card.display_name }}, photo {{ loop.index }}"{% if not loop.first %} loading="lazy"{% endif %}>{% endfor %}
+    {% if card.photos|length > 1 %}
+    <button type="button" class="photo-nav prev" aria-label="Previous photo">&lsaquo;</button>
+    <button type="button" class="photo-nav next" aria-label="Next photo">&rsaquo;</button>
+    <div class="photo-dots">{% for ph in card.photos %}<span class="dot{% if loop.first %} active{% endif %}"></span>{% endfor %}</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="avatar">{% if card.avatar and '/' not in card.avatar %}{{ card.avatar }}{% else %}{{ card.display_name[:1] }}{% endif %}</div>
+  {% endif %}
   <h2>{{ card.display_name }}, {{ card.age }}</h2>
   <p>{{ card.bio }}</p>
   {% if card.interests %}

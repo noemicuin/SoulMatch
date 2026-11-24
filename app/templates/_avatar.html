@@ -1,0 +1,6 @@
+{# Round picture for a bot: first photo, else the avatar text (emoji), else the first letter of the name. #}
+{% macro avatar_content(person) -%}
+{%- if person.photos -%}<img src="/static/{{ person.photos[0] }}" alt="{{ person.display_name }}">
+{%- elif person.avatar and '/' not in person.avatar -%}{{ person.avatar }}
+{%- else -%}{{ person.display_name[:1] }}{%- endif -%}
+{%- endmacro %}

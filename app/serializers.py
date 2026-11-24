@@ -5,11 +5,29 @@ Matches are exposed without Conversation_State. Hidden persona data
 (archetype, personality, speaking style, agentic_directive, script_bank,
 likes_back, persona_id) is never included.
 """
+from pathlib import Path
 from typing import Any, Optional
 
 from app.models import Match, User
 
-BOT_PUBLIC_FIELDS = ("display_name", "age", "bio", "avatar", "interests")
+BOT_PUBLIC_FIELDS = ("display_name", "age", "bio", "avatar", "interests", "photos")
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+PHOTO_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def list_photos(avatar: Optional[str]) -> list[str]:
+    """Photo paths (relative to /static) for a bot. ``avatar`` is the first photo, for example
+    ``avatars/julian/1.jpg``, and its folder holds the rest, in numeric order. The folder is named
+    after the public display name, never the persona id, because the path is sent to browsers.
+    An avatar that is not a file path (such as an emoji) has no photos."""
+    if not avatar or "/" not in avatar or Path(avatar).suffix.lower() not in PHOTO_SUFFIXES:
+        return []
+    folder = STATIC_DIR / Path(avatar).parent
+    files = [f for f in folder.glob("*") if f.suffix.lower() in PHOTO_SUFFIXES] if folder.is_dir() else []
+    files.sort(key=lambda f: (0, int(f.stem)) if f.stem.isdigit() else (1, 0))
+    return [f"{Path(avatar).parent.as_posix()}/{f.name}" for f in files] or (
+        [avatar] if (STATIC_DIR / avatar).is_file() else []
+    )
 
 
 def serialize_bot(bot: User) -> dict[str, Any]:
@@ -21,6 +39,7 @@ def serialize_bot(bot: User) -> dict[str, Any]:
         "bio": bot.bio,
         "avatar": bot.avatar,
         "interests": list(bot.interests or []),
+        "photos": list_photos(bot.avatar),
     }
 
 

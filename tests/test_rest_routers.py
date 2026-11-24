@@ -77,7 +77,7 @@ def test_feed_swipe_matches(make_client, bots):
     cards = a.get("/feed").json()["cards"]
     assert len(cards) == 2
     for card in cards:
-        assert set(card) == {"id", "display_name", "age", "bio", "avatar", "interests"}
+        assert set(card) == {"id", "display_name", "age", "bio", "avatar", "interests", "photos"}
     liker, cold = bots
 
     r = a.post("/swipes", json={"bot_id": cold, "direction": "like"}).json()
