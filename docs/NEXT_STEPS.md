@@ -42,6 +42,7 @@ Also done:
 - Promptfoo red-team suite in `promptfoo/` (18 cases, all pass at `--repeat 3`). Run with `promptfoo/run.sh`.
 - Prompt rule: user says they are under 18 means the agent calls `unmatch`.
 - Prompt rule: the agent plays a dating-app archetype as a caricature (no teaching or warning) and never agrees to meet or call: it reschedules, deflects, or goes quiet.
+Photos: 12 of 36 personas have AI-generated photos (32 images, `scripts/generate_avatars.py`). Generate the rest and set their `avatar` in `data/personas.json` once the other dev has given feedback. Cost for all 91 photos is about $4 to $5.
 Still to do:
 - `behavior.py` is still the scripted decision logic, now used only as the fallback path. Slim it if wanted.
 - Optional: Promptfoo's generated `redteam` mode and CI for the Promptfoo run.

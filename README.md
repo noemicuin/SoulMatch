@@ -43,6 +43,15 @@ Replies are delayed to feel real, but the delay is divided by `DEFAULT_SPEED_MUL
 - For a visual trace UI see **Traces** below.
 - `python -m scripts.agent_smoke` runs a few real agent turns in the terminal with no web app.
 
+## Profile photos
+Twelve personas (four per type) have AI-generated photos under `app/static/avatars/<display name>/1.jpg, 2.jpg, ...`. The others show their initial until photos are generated. Swipe cards let you flick through a persona's photos. The folder uses the public display name, never the persona id, because the id reveals the type and the path is sent to browsers.
+The shots follow dating-app tropes: a stunning model shot and travel or activity shots for Catfish, ordinary phone photos and group photos for Ghoster, and low-effort fish, mirror, car and sunglasses photos for Dry Texter, across a spread of ethnicities and regions. Everyone is a fictional adult and fully clothed. Photos after the first are edits of the first, so the same face appears in each.
+```bash
+COOKIE_SECRET=x python -m scripts.generate_avatars --dry-run                 # show the shot list and prompts
+COOKIE_SECRET=x python -m scripts.generate_avatars --only catfish-lucas      # make one persona's photos (paid)
+```
+The shot list for all 36 personas is in `scripts/generate_avatars.py`. Making all 91 photos costs about $4 to $5. After generating, set the persona's `avatar` in `data/personas.json` to `avatars/<name>/1.jpg` and restart the app.
+
 ## Reply mode
 Set `REPLY_MODE` in `.env`:
 - `agent` (default when `OPENAI_API_KEY` is set): each user message runs a persona agent built on the OpenAI Agents SDK (`PERSONA_MODEL`, default `gpt-6-luna`). The agent acts by calling one tool: `send_message`, `ask_for_money` (Catfish only), `ghost` (Ghoster only) or `unmatch`. Hard limits live in code (`app/agents/guardrails.py`, `tools.py`).

@@ -13,7 +13,7 @@
         "travel",
         "cooking"
       ],
-      "avatar": "avatars/julian.png",
+      "avatar": "avatars/julian/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -57,7 +57,7 @@
         "photography",
         "wine"
       ],
-      "avatar": "avatars/sienna.png",
+      "avatar": "avatars/sienna/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -101,7 +101,7 @@
         "travel",
         "coffee"
       ],
-      "avatar": "avatars/mateo.png",
+      "avatar": "avatars/mateo/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -145,7 +145,7 @@
         "food",
         "yoga"
       ],
-      "avatar": "avatars/priya.png",
+      "avatar": "avatars/priya/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -189,7 +189,7 @@
         "startups",
         "sailing"
       ],
-      "avatar": "avatars/lucas.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -233,7 +233,7 @@
         "travel",
         "art"
       ],
-      "avatar": "avatars/isabella.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -277,7 +277,7 @@
         "fitness",
         "music"
       ],
-      "avatar": "avatars/adrian.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -321,7 +321,7 @@
         "travel",
         "karaoke"
       ],
-      "avatar": "avatars/camille.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -365,7 +365,7 @@
         "gardening",
         "history"
       ],
-      "avatar": "avatars/theo.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -409,7 +409,7 @@
         "meditation",
         "surfing"
       ],
-      "avatar": "avatars/nadia.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -453,7 +453,7 @@
         "wine",
         "travel"
       ],
-      "avatar": "avatars/rafael.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -497,7 +497,7 @@
         "climbing",
         "music"
       ],
-      "avatar": "avatars/zoe.png",
+      "avatar": null,
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -540,7 +540,7 @@
         "coffee",
         "baking"
       ],
-      "avatar": "avatars/marcus.png",
+      "avatar": "avatars/marcus/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -578,7 +578,7 @@
         "road trips",
         "music"
       ],
-      "avatar": "avatars/tessa.png",
+      "avatar": "avatars/tessa/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -616,7 +616,7 @@
         "cocktails",
         "trivia"
       ],
-      "avatar": "avatars/jordan.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -654,7 +654,7 @@
         "coffee",
         "reading"
       ],
-      "avatar": "avatars/mei.png",
+      "avatar": "avatars/mei/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -692,7 +692,7 @@
         "tacos",
         "live music"
       ],
-      "avatar": "avatars/caleb.png",
+      "avatar": "avatars/caleb/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -730,7 +730,7 @@
         "dogs",
         "teaching"
       ],
-      "avatar": "avatars/hannah.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -768,7 +768,7 @@
         "fitness",
         "ramen"
       ],
-      "avatar": "avatars/owen.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -806,7 +806,7 @@
         "cycling",
         "cheese"
       ],
-      "avatar": "avatars/lena.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -844,7 +844,7 @@
         "vinyl",
         "nightlife"
       ],
-      "avatar": "avatars/dante.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -882,7 +882,7 @@
         "movies",
         "travel"
       ],
-      "avatar": "avatars/rosa.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -920,7 +920,7 @@
         "board games",
         "coding"
       ],
-      "avatar": "avatars/felix.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -958,7 +958,7 @@
         "thrifting",
         "coffee"
       ],
-      "avatar": "avatars/gia.png",
+      "avatar": null,
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -992,7 +992,7 @@
       "looking_for": "female",
       "bio": "Just here. Not sure what to put.",
       "interests": [],
-      "avatar": null,
+      "avatar": "avatars/devon/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1026,7 +1026,7 @@
       "looking_for": "male",
       "bio": "idk ask me",
       "interests": [],
-      "avatar": null,
+      "avatar": "avatars/kayla/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1062,7 +1062,7 @@
       "interests": [
         "gym"
       ],
-      "avatar": null,
+      "avatar": "avatars/brad/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1166,7 +1166,7 @@
       "looking_for": "male",
       "bio": "Chill guy. Message me.",
       "interests": [],
-      "avatar": null,
+      "avatar": "avatars/ashley/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",

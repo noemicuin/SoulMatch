@@ -153,6 +153,7 @@ sequenceDiagram
 - Each persona has display data (name, age for display, gender, looking-for, bio, avatar) and hidden bot data (personality, speaking style, archetype, `likes_back`, an agentic directive stored as JSON, and a script bank stored as JSON) in nullable bot-only columns on User.
 - The **script bank** is a set of pre-written lines keyed by situation or action. Each key holds several lines so the bot can vary its replies. See Script Bank below.
 - Cover all three archetypes so each user sees a spread of experiences.
+- Each persona can have several profile photos in `app/static/avatars/<display name>/`, listed by the serializer and shown on the swipe card. The folder uses the public display name, never the persona id, so the path does not reveal the archetype. Photo style follows the archetype: polished for Catfish, ordinary for Ghoster, low-effort for Dry Texter.
 - Each archetype also sets the quality of the persona's fake profile, so the profile hints at (but does not give away) the behavior.
 
 **Behavior archetypes** (exactly three):
