@@ -1,21 +1,9 @@
-fastapi
-uvicorn[standard]
-sqlmodel
-jinja2
-pydantic-settings
-python-dotenv
-itsdangerous
-python-multipart
-openai-agents
-arize-phoenix-otel
-openinference-instrumentation-openai-agents
+-r requirements-prod.txt
 pytest
 pytest-asyncio
 httpx
 hypothesis
 pytest-timeout
-
-# dev tools
 ruff
 mypy
 pre-commit

@@ -11,7 +11,7 @@ from app.config import get_settings
 BASE_DIR = Path(__file__).resolve().parent
 PERSONAS_PATH = BASE_DIR.parent / "data" / "personas.json"
 
-ROUTER_MODULES = ["session", "profile", "feed", "matches", "pages", "partner", "bot_chat_ws"]
+ROUTER_MODULES = ["gate", "session", "profile", "feed", "matches", "pages", "partner", "bot_chat_ws"]
 
 # Jinja2Templates uses autoescape for HTML templates by default; keep it explicit.
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -31,6 +31,8 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     get_settings()  # stop startup with an error naming any missing value
     app = FastAPI(title="SoulMatch", lifespan=lifespan)
+    gate_module = importlib.import_module("app.services.gate")
+    app.add_middleware(gate_module.SiteGate)
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
     for name in ROUTER_MODULES:
         # A missing router module or missing `router` attribute is a hard error.

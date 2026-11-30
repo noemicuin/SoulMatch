@@ -33,7 +33,8 @@ def read_user_id(token: Optional[str]) -> Optional[int]:
 
 def issue_cookie(response: Response, user_id: int) -> None:
     response.set_cookie(
-        COOKIE_NAME, sign_user_id(user_id), max_age=COOKIE_MAX_AGE, httponly=True, samesite="lax"
+        COOKIE_NAME, sign_user_id(user_id), max_age=COOKIE_MAX_AGE, httponly=True, samesite="lax",
+        secure=get_settings().cookie_secure,
     )
 
 

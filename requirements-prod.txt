@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+jinja2
+pydantic-settings
+python-dotenv
+itsdangerous
+python-multipart
+openai-agents
+openai
+arize-phoenix-otel
+openinference-instrumentation-openai-agents

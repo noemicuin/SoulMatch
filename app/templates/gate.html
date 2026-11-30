@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>SoulMatch</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #fff7f9; color: #2b2024; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }
+    form { background: #fff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,.08); width: min(90vw, 340px); display: flex; flex-direction: column; gap: .8rem; }
+    h1 { margin: 0; color: #e0436b; }
+    input, button { font: inherit; padding: .6rem; border-radius: 8px; border: 1px solid #ddd0d6; }
+    button { background: #e0436b; color: #fff; border-color: #e0436b; cursor: pointer; }
+    .error { color: #b3261e; margin: 0; }
+  </style>
+</head>
+<body>
+  <form method="post" action="/gate-login">
+    <h1>SoulMatch</h1>
+    <p>Enter the password to continue.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
+    <button type="submit">Enter</button>
+  </form>
+</body>
+</html>

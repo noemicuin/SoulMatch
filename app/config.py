@@ -31,12 +31,17 @@ class Settings(BaseSettings):
     # Local trace UI (Arize Phoenix). Tracing is off when unset.
     phoenix_collector_endpoint: Optional[str] = None
     phoenix_project_name: str = "soulmatch"
+    # Hosting. SITE_PASSWORD turns on the site-wide password gate. REQUIRE_SITE_PASSWORD makes
+    # startup fail when it is missing, so a public deploy can never run open by mistake.
+    site_password: Optional[str] = None
+    require_site_password: bool = False
+    cookie_secure: bool = False  # set true when served over https
     default_speed_multiplier: float = 6.0
     # Randomise reply timing (random factor, occasional long pause, typing time).
     reply_jitter: bool = True
     database_url: str = "sqlite:///data/soulmatch.db"
 
-    @field_validator("reply_mode", "phoenix_collector_endpoint", mode="before")
+    @field_validator("reply_mode", "phoenix_collector_endpoint", "site_password", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         """`REPLY_MODE=` left empty in .env means "not set"."""
@@ -44,6 +49,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _resolve_reply_mode(self) -> "Settings":
+        if self.require_site_password and not self.site_password:
+            raise ValueError("REQUIRE_SITE_PASSWORD is on but SITE_PASSWORD is not set")
         if self.openai_api_key is not None and not self.openai_api_key.strip():
             self.openai_api_key = None
         if self.reply_mode is None:
