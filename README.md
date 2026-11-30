@@ -52,6 +52,21 @@ COOKIE_SECRET=x python -m scripts.generate_avatars --only catfish-lucas      # m
 ```
 The shot list for all 36 personas is in `scripts/generate_avatars.py`. Making all 91 photos costs about $4 to $5. After generating, set the persona's `avatar` in `data/personas.json` to `avatars/<name>/1.jpg` and restart the app.
 
+## Deploy to Fly.io
+The app runs as one always-on Fly Machine with a 1 GB volume for the SQLite file. Everything sits behind a site-wide password (`SITE_PASSWORD`), covering pages, photos and the chat sockets. Startup fails if the password is missing, because `fly.toml` sets `REQUIRE_SITE_PASSWORD=true`.
+```bash
+brew install flyctl && fly auth login                  # once
+fly apps create soulmatch --org personal                # once; change the name in fly.toml if taken
+fly volumes create soulmatch_data --size 1 --region iad -a soulmatch
+printf 'COOKIE_SECRET=%s\nSITE_PASSWORD=%s\n' "$(python3 -c 'import secrets;print(secrets.token_hex(32))')" "choose-a-password" | fly secrets import --stage -a soulmatch
+fly deploy --ha=false                                  # from this folder; no GitHub link needed
+```
+Add the OpenAI key last. Without it the app runs in scripted mode. Type it into the prompt so it stays out of shell history, and use a dedicated key with a spending limit:
+```bash
+read -s KEY; fly secrets set OPENAI_API_KEY="$KEY" -a soulmatch; unset KEY
+```
+Useful commands: `fly status -a soulmatch`, `fly logs -a soulmatch`, `fly secrets set SITE_PASSWORD=... -a soulmatch` (changing it logs everyone out), `fly ssh console -a soulmatch`. Keep it to one machine: delayed replies and chat connections live in memory. Cost is about $3.85 a month (512 MB machine plus the volume), covered by the Free plan's $5 monthly credit once a card is on the personal org.
+
 ## Reply mode
 Set `REPLY_MODE` in `.env`:
 - `agent` (default when `OPENAI_API_KEY` is set): each user message runs a persona agent built on the OpenAI Agents SDK (`PERSONA_MODEL`, default `gpt-6-luna`). The agent acts by calling one tool: `send_message`, `ask_for_money` (Catfish only), `ghost` (Ghoster only) or `unmatch`. Hard limits live in code (`app/agents/guardrails.py`, `tools.py`).

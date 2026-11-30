@@ -1,13 +1,12 @@
-# Fly.io config for SoulMatch. One always-on machine with a volume for the SQLite file.
-# Secrets (never put these here): COOKIE_SECRET, SITE_PASSWORD, OPENAI_API_KEY
-app = 'soulmatch-eyan'
+#
+
+app = 'soulmatch'
 primary_region = 'iad'
 
 [build]
-
 [env]
-  DATABASE_URL = 'sqlite:////data/soulmatch.db'
   COOKIE_SECURE = 'true'
+  DATABASE_URL = 'sqlite:////data/soulmatch.db'
   REQUIRE_SITE_PASSWORD = 'true'
 
 [[mounts]]
@@ -22,11 +21,11 @@ primary_region = 'iad'
   min_machines_running = 1
 
   [[http_service.checks]]
-    method = 'GET'
-    path = '/healthz'
     interval = '15s'
     timeout = '5s'
     grace_period = '20s'
+    method = 'GET'
+    path = '/healthz'
 
 [[vm]]
   memory = '512mb'
