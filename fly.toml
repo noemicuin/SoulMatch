@@ -1,5 +1,5 @@
-#
-
+# Fly.io config for SoulMatch: one always-on machine plus a volume for the SQLite file.
+# Secrets are set with `fly secrets` and never go here: COOKIE_SECRET, SITE_PASSWORD, OPENAI_API_KEY
 app = 'soulmatch'
 primary_region = 'iad'
 
