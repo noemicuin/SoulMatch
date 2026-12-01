@@ -4,6 +4,11 @@ A fake dating app for couples. Two partners join one session, swipe on AI person
 
 The personas are agents built on the OpenAI Agents SDK. Each one has a personality and a few tools (send a message, ask for money, ghost, unmatch), and code enforces the hard limits. Without an API key the app falls back to scripted lines.
 
+## Where to find it
+- **Live app:** https://soulmatch.fly.dev. It asks for the site password first. The password is not in this repo, so ask the app owner for it.
+- **Locally:** http://127.0.0.1:8000 after the quick start below.
+- **Fly dashboard** (app owner only): https://fly.io/apps/soulmatch
+
 ## Quick start
 You need Python 3.11 or newer. For AI replies, `OPENAI_API_KEY` must be set in your shell, and the key's OpenAI organization needs API credits. Without a key the app runs in scripted mode.
 ```bash
