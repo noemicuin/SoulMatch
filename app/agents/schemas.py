@@ -44,7 +44,9 @@ class TurnInput(_Strict):
     latest_user_message: str
     local_time: str = Field(
         default="",
-        description='Current time where the user is, e.g. "Tuesday 9:42 PM (late night)". Empty if unknown.',
+        description=(
+            'Current time where the user is, e.g. "Tuesday 9:42 PM (late night, midweek)". Empty if unknown.'
+        ),
     )
 
 

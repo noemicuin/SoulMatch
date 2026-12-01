@@ -431,9 +431,12 @@ def main() -> int:
         print(f"{len(personas)} personas, {total} photos")
         return 0
 
+    from dotenv import dotenv_values
     from openai import OpenAI
 
-    client = OpenAI()
+    # A key in the (gitignored) .env file wins over the shell's OPENAI_API_KEY.
+    env_key = (dotenv_values(ROOT / ".env").get("OPENAI_API_KEY") or "").strip()
+    client = OpenAI(api_key=env_key) if env_key else OpenAI()
     made = 0
     spent = 0.0
     errors: list[str] = []

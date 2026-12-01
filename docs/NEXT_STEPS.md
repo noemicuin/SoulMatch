@@ -29,7 +29,7 @@ Built with the OpenAI Agents SDK in `app/agents/` (schemas, tools, prompts, char
   - It never agrees to meet or call. It reschedules, deflects or goes quiet.
   - It unmatches an under-18 user.
   - It drops the act and unmatches kindly if the user is in distress.
-- **Time-aware replies:** the browser sends its timezone with each message. The server checks the name and passes local time (for example "Tuesday 9:42 PM (late night)") in `TurnInput.local_time`.
+- **Time-aware replies:** the browser sends its timezone with each message. The server checks the name and passes local time (for example "Tuesday 9:42 PM (late night, midweek)") in `TurnInput.local_time`.
 - **Logging:** every run is a row in the `agent_run` table. Phoenix tracing is optional and local.
 - **Testing:**
   - The Promptfoo red-team suite in `promptfoo/` has 18 cases, and all passed at `--repeat 3`.

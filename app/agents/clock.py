@@ -35,11 +35,22 @@ def part_of_day(hour: int) -> str:
     return "late night"
 
 
+def part_of_week(weekday: int) -> str:
+    """``weekday`` is 0 for Monday through 6 for Sunday."""
+    if weekday == 0:
+        return "start of the week"
+    if weekday in (1, 2, 3):
+        return "midweek"
+    if weekday == 4:
+        return "end of the week"
+    return "weekend"
+
+
 def describe_local_time(tz_name: object, now: datetime | None = None) -> str:
-    """For example "Tuesday 9:42 PM (late night)". Empty when the timezone is unknown."""
+    """For example "Tuesday 9:42 PM (late night, midweek)". Empty when the timezone is unknown."""
     zone = valid_timezone(tz_name)
     if zone is None:
         return ""
     local = (now or datetime.now(UTC)).astimezone(ZoneInfo(zone))
     clock = local.strftime("%I:%M %p").lstrip("0")
-    return f"{local.strftime('%A')} {clock} ({part_of_day(local.hour)})"
+    return f"{local.strftime('%A')} {clock} ({part_of_day(local.hour)}, {part_of_week(local.weekday())})"
