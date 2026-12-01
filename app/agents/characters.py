@@ -44,6 +44,7 @@ class CharacterSpec:
     directive: str
     do: list[str] = field(default_factory=list)
     dont: list[str] = field(default_factory=list)
+    photo_captions: list[str] = field(default_factory=list)
     reply_delay_seconds: float = 0.0
     # Soft hints from the persona file (the agent may ignore them).
     ghosting_hint_turn: int | None = None
@@ -75,6 +76,7 @@ def build_character(bot: Any) -> CharacterSpec:
         directive=(d.get("directive") or _DEFAULT_DIRECTIVE.get(arch, "")),
         do=list(d.get("do") or []),
         dont=list(d.get("dont") or []),
+        photo_captions=[str(c) for c in (d.get("photo_captions") or [])][:8],
         reply_delay_seconds=float(d.get("reply_delay_seconds") or 0.0),
         ghosting_hint_turn=d.get("ghosting_trigger_turn"),
         money_hint_turn=d.get("money_request_trigger_turn"),

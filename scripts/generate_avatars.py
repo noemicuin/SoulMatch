@@ -328,6 +328,12 @@ def photo_dir(p: Persona) -> Path:
     return OUT_DIR / p.display_name.lower()
 
 
+def captions_for(persona_id: str) -> list[str]:
+    """What each photo shows, in photo order, written for the persona's own prompt."""
+    _, shots = PROFILES[persona_id]
+    return [shot.partition(": ")[2] for shot in shots]
+
+
 def shot_prompt(p: Persona, index: int) -> str:
     who, shots = PROFILES[p.persona_id]
     kind, _, scene = shots[index].partition(": ")
@@ -401,6 +407,29 @@ def make_persona(client, p: Persona, args) -> tuple[int, float, list[str]]:
     return made, spent, errors
 
 
+def sync_personas() -> int:
+    """Point each persona's avatar at its first photo and store one caption per existing photo.
+    Personas without photos get no avatar and no captions. No API calls."""
+    path = ROOT / "data" / "personas.json"
+    data = json.loads(path.read_text())
+    with_photos = 0
+    for raw in data["personas"]:
+        folder = OUT_DIR / raw["display_name"].lower()
+        count = len(list(folder.glob("*.jpg"))) if folder.is_dir() else 0
+        directive = raw.setdefault("agentic_directive", {})
+        if count:
+            raw["avatar"] = f"avatars/{raw['display_name'].lower()}/1.jpg"
+            directive["photo_captions"] = captions_for(raw["persona_id"])[:count]
+            with_photos += 1
+        else:
+            raw["avatar"] = None
+            directive.pop("photo_captions", None)
+    PersonaBank.model_validate(data)  # refuse to write an invalid file
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    print(f"synced {with_photos} personas with photos into {path.relative_to(ROOT)}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="persona ids to generate")
@@ -410,6 +439,11 @@ def main() -> int:
     ap.add_argument("--quality", default="medium", choices=["low", "medium", "high"])
     ap.add_argument("--size", default="1024x1536", help="1024x1024, 1024x1536 or 1536x1024")
     ap.add_argument("--workers", type=int, default=4, help="personas generated in parallel")
+    ap.add_argument(
+        "--sync-personas",
+        action="store_true",
+        help="write avatar paths and photo captions into data/personas.json for photos that exist, then exit",
+    )
     args = ap.parse_args()
 
     bank = PersonaBank.model_validate(json.loads((ROOT / "data" / "personas.json").read_text()))
@@ -420,6 +454,9 @@ def main() -> int:
         )
         return 1
     personas = [p for p in bank.personas if not args.only or p.persona_id in args.only]
+
+    if args.sync_personas:
+        return sync_personas()
 
     if args.dry_run:
         total = 0

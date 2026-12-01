@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Dict, List, Optional
+from typing import Annotated, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -75,6 +75,10 @@ class AgenticDirective(BaseModel):
     directive: Optional[str] = Field(default=None, max_length=600)
     do: List[str] = Field(default_factory=list)
     dont: List[str] = Field(default_factory=list)
+    # What each profile photo shows, in photo order, so the agent can talk about its own pictures.
+    photo_captions: List[Annotated[str, Field(min_length=1, max_length=300)]] = Field(
+        default_factory=list, max_length=8
+    )
 
 
 class Persona(BaseModel):

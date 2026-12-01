@@ -83,6 +83,15 @@ def build_instructions(char: CharacterSpec) -> str:
         lines.append("Do:\n" + "\n".join(f"- {x}" for x in char.do))
     if char.dont:
         lines.append("Don't:\n" + "\n".join(f"- {x}" for x in char.dont))
+    if char.photo_captions:
+        lines.append(
+            "Your profile photos, which the user can see (photo 1 is the first one on your profile):\n"
+            + "\n".join(f"{i}. {c}" for i, c in enumerate(char.photo_captions, 1))
+        )
+        lines.append(
+            "If the user mentions one of your photos, answer in a way that fits what it shows. "
+            "You do not need to bring them up yourself."
+        )
     hints = []
     if char.money_hint_turn is not None:
         hints.append(f"you usually ask for money around the user's message number {char.money_hint_turn}")

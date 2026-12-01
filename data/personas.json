@@ -21,7 +21,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 20,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 4
+        "money_request_trigger_turn": 4,
+        "photo_captions": [
+          "in a small plane cockpit with a sunlit coastline in the window, navy zip sweater",
+          "walking along a sunny Lisbon waterfront promenade in a white shirt and chinos",
+          "standing beside a vintage small plane on an airstrip at golden hour, holding sunglasses"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -65,7 +70,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 15,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 5
+        "money_request_trigger_turn": 5,
+        "photo_captions": [
+          "on the deck of a sailboat at sunset, wind in her hair, white linen shirt",
+          "barefoot on white sand in Zanzibar in a flowing white dress, turquoise sea behind",
+          "at the helm of a sailboat in Cape Town bay, Table Mountain behind, laughing"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -109,7 +119,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 25,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 6
+        "money_request_trigger_turn": 6,
+        "photo_captions": [
+          "on a desert ridge at golden hour with a camera around his neck",
+          "leaning against a colourful mural wall in Mexico City, stylish jacket and boots",
+          "hiking a Patagonia trail with a backpack and jagged peaks behind him"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -153,7 +168,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 30,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 4
+        "money_request_trigger_turn": 4,
+        "photo_captions": [
+          "dancing at a rooftop party at golden hour in an emerald dress",
+          "in an elegant silk saree in a Jaipur palace courtyard, ornate arches behind",
+          "painting at an easel in a sunlit Mumbai studio, paint on her hands, smiling"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -189,7 +209,7 @@
         "startups",
         "sailing"
       ],
-      "avatar": null,
+      "avatar": "avatars/lucas/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -197,7 +217,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 20,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 5
+        "money_request_trigger_turn": 5,
+        "photo_captions": [
+          "on a yacht club deck in a crisp linen shirt, harbour and boats behind him",
+          "running along the Copenhagen waterfront at sunrise in sleek running gear",
+          "cooking in a marble open-plan kitchen, sleeves rolled up, tasting from a spoon"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -233,7 +258,7 @@
         "travel",
         "art"
       ],
-      "avatar": null,
+      "avatar": "avatars/isabella/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -241,7 +266,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 15,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 6
+        "money_request_trigger_turn": 6,
+        "photo_captions": [
+          "on a chic Paris balcony holding a fluffy grey cat, tailored cream blazer",
+          "walking down a Milan street in a stylish designer coat and heels, fashion-week look",
+          "sitting in a velvet booth of a jazz bar with a cocktail, warm stage light behind"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -277,7 +307,7 @@
         "fitness",
         "music"
       ],
-      "avatar": null,
+      "avatar": "avatars/adrian/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -285,7 +315,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 25,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 4
+        "money_request_trigger_turn": 4,
+        "photo_captions": [
+          "on a dive boat in a wetsuit top, turquoise water and a tropical island behind",
+          "on a Maldives beach in a linen shirt and shorts, palm trees and clear water",
+          "scuba diving over a colourful coral reef, giving a thumbs-up to the camera"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -321,7 +356,7 @@
         "travel",
         "karaoke"
       ],
-      "avatar": null,
+      "avatar": "avatars/camille/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -329,7 +364,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 30,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 5
+        "money_request_trigger_turn": 5,
+        "photo_captions": [
+          "at a sunny flower market stall holding a bouquet, striped silk blouse",
+          "in a summer dress among lavender fields in Provence at golden hour",
+          "in a bright pastry kitchen piping cream onto a dessert, chef's apron, smiling"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -365,7 +405,7 @@
         "gardening",
         "history"
       ],
-      "avatar": null,
+      "avatar": "avatars/theo/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -373,7 +413,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 20,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 6
+        "money_request_trigger_turn": 6,
+        "photo_captions": [
+          "in a stylish art gallery holding a glass of red wine, tailored jacket",
+          "walking through a sunlit Athens courtyard in a sharp tailored suit",
+          "watering plants in a lush rooftop garden in Athens, linen shirt, Acropolis in the distance"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -409,7 +454,7 @@
         "meditation",
         "surfing"
       ],
-      "avatar": null,
+      "avatar": "avatars/nadia/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -417,7 +462,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 15,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 4
+        "money_request_trigger_turn": 4,
+        "photo_captions": [
+          "in a graceful yoga pose beside an infinity pool in Bali, stylish athleisure",
+          "standing on a Marrakech rooftop terrace at sunset in a linen jumpsuit",
+          "leading a sunrise yoga class on a beach, a group of students behind her"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -453,7 +503,7 @@
         "wine",
         "travel"
       ],
-      "avatar": null,
+      "avatar": "avatars/rafael/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -461,7 +511,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 25,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 5
+        "money_request_trigger_turn": 5,
+        "photo_captions": [
+          "on the deck of a luxury yacht in a crisp white chef's jacket, deep blue sea behind",
+          "strolling along Ipanema promenade in Rio in white linen, ocean and mountains behind",
+          "plating a beautiful dish in a gleaming yacht galley, focused and smiling"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -497,7 +552,7 @@
         "climbing",
         "music"
       ],
-      "avatar": null,
+      "avatar": "avatars/zoe/1.jpg",
       "personality": "Warm, attentive and a little too perfect. Steers every chat toward your feelings, then toward money.",
       "speaking_style": "Affectionate texting, lowercase, a few emojis, lots of questions.",
       "archetype": "Catfish",
@@ -505,7 +560,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 30,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": 6
+        "money_request_trigger_turn": 6,
+        "photo_captions": [
+          "on a mountain summit at dawn with a golden retriever, fitted climbing jacket",
+          "in field khakis in Nairobi National Park, a giraffe far behind her, safari light",
+          "rock climbing on an outdoor cliff, harness and chalk, looking back at the camera"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -548,7 +608,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 5,
         "ghosting_trigger_turn": 3,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "on a lake dock proudly holding up a large fish, big grin, a bit too close to the camera",
+          "groomsmen in matching suits at a wedding, he is third from the left, eyes closed",
+          "bouldering in a climbing gym, chalk on his hands, caught mid-move, slightly blurry"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -586,7 +651,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 8,
         "ghosting_trigger_turn": 4,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "at home, lots of houseplants and a ukulele on the wall behind her",
+          "at a birthday dinner, five women laughing around a candlelit table, she is second from the left",
+          "leaning on a vintage camper van at a desert viewpoint on a road trip, sunglasses on her head"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -616,7 +686,7 @@
         "cocktails",
         "trivia"
       ],
-      "avatar": null,
+      "avatar": "avatars/jordan/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -624,7 +694,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 4,
         "ghosting_trigger_turn": 5,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "behind a bar shaking a cocktail, warm dim bar lighting",
+          "friends around a table covered in board game pieces, laughing, he is in the middle",
+          "pouring a layered drink from a height with a bartender flourish, motion blur"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -662,7 +737,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 10,
         "ghosting_trigger_turn": 3,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "selfie on a forest hiking trail, squinting a little in the sun",
+          "grad-school friends squeezed together at a Tokyo izakaya, she is in the middle with her eyes half closed",
+          "reading a book with a latte in a cosy Seoul coffee shop, blurry photo through the window"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -700,7 +780,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 5,
         "ghosting_trigger_turn": 4,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "at a food truck grinning with a taco in each hand",
+          "a four-piece rock band posing on a small stage with instruments, he is the drummer at the back",
+          "drumming on stage with sticks blurred in motion, sweaty, colourful stage lights"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -730,7 +815,7 @@
         "dogs",
         "teaching"
       ],
-      "avatar": null,
+      "avatar": "avatars/hannah/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -738,7 +823,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 8,
         "ghosting_trigger_turn": 5,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "on a sofa with a loud-looking beagle jumping into the frame, flour on her sweatshirt",
+          "backyard barbecue with friends, she is in the back row wearing a sun hat so her face is half hidden",
+          "kneading dough at a messy kitchen counter, flour everywhere, a little out of focus"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -768,7 +858,7 @@
         "fitness",
         "ramen"
       ],
-      "avatar": null,
+      "avatar": "avatars/owen/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -776,7 +866,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 4,
         "ghosting_trigger_turn": 3,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "gym mirror selfie with flash, phone in hand, wearing a gym t-shirt, slightly blurry",
+          "friends in headsets at a Seoul PC cafe, he is on the left, screens glowing",
+          "eating ramen with chopsticks at a steamy counter in Osaka, noodles halfway to his mouth"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -806,7 +901,7 @@
         "cycling",
         "cheese"
       ],
-      "avatar": null,
+      "avatar": "avatars/lena/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -814,7 +909,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 10,
         "ghosting_trigger_turn": 4,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "on a city street next to her bike, holding her helmet, a bit windswept",
+          "a cycling club in matching helmets and jerseys on an Amsterdam canal path, hard to tell who is who",
+          "tasting a wedge of cheese at a market stall, cheeks full, caught mid-chew"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -844,7 +944,7 @@
         "vinyl",
         "nightlife"
       ],
-      "avatar": null,
+      "avatar": "avatars/dante/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -852,7 +952,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 5,
         "ghosting_trigger_turn": 5,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "on a city rooftop at night with a camera, neon lights behind him, moody and a bit dark",
+          "friends at a rooftop party at night, string lights, he is at the edge of the group, a bit dark",
+          "crate-digging at a cramped vinyl record shop, flipping through records"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -882,7 +987,7 @@
         "movies",
         "travel"
       ],
-      "avatar": null,
+      "avatar": "avatars/rosa/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -890,7 +995,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 8,
         "ghosting_trigger_turn": 3,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "laughing in a home kitchen mid-cooking, slightly motion-blurred",
+          "a big family dinner at a long table in Oaxaca, twelve people, she is waving from the far end",
+          "on a couch with a huge bowl of popcorn laughing at a terrible old movie on TV"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -920,7 +1030,7 @@
         "board games",
         "coding"
       ],
-      "avatar": null,
+      "avatar": "avatars/felix/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -928,7 +1038,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 4,
         "ghosting_trigger_turn": 4,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "selfie mid-run on a forest trail, sweaty, wearing a running vest",
+          "trail runners at a finish line holding medals, he is in the back, only half his face visible",
+          "setting up a large board game on a table in a living room, pointing at the box proudly"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -958,7 +1073,7 @@
         "thrifting",
         "coffee"
       ],
-      "avatar": null,
+      "avatar": "avatars/gia/1.jpg",
       "personality": "Energetic and eager at first, then loses interest and drifts away.",
       "speaking_style": "Upbeat, longer messages, exclamation marks, quick replies.",
       "archetype": "Ghoster",
@@ -966,7 +1081,12 @@
       "agentic_directive": {
         "reply_delay_seconds": 10,
         "ghosting_trigger_turn": 5,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "in a cluttered thrift store holding up a vintage jacket, harsh camera flash",
+          "friends at a Brooklyn gallery opening holding plastic cups, she is half cut off at the edge of the frame",
+          "painting a colourful mural on a brick wall, brush in hand, paint on her cheek"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1000,7 +1120,11 @@
       "agentic_directive": {
         "reply_delay_seconds": 45,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "plain selfie against a bare office wall, slightly bored",
+          "company event photo, twelve men in matching polo shirts, he is at the end of the back row"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1034,7 +1158,11 @@
       "agentic_directive": {
         "reply_delay_seconds": 60,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "selfie in the driver's seat with the seatbelt on, dim light",
+          "holding a drink at a dim bar, motion-blurred and out of focus"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1070,7 +1198,11 @@
       "agentic_directive": {
         "reply_delay_seconds": 30,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "on a boat holding a huge fish with both hands, squinting, poorly framed",
+          "awkward gym mirror selfie in a tank top, flexing a little, fluorescent light"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1096,7 +1228,7 @@
       "looking_for": "female",
       "bio": "Here to see what happens.",
       "interests": [],
-      "avatar": null,
+      "avatar": "avatars/megan/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1104,7 +1236,10 @@
       "agentic_directive": {
         "reply_delay_seconds": 90,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "bathroom mirror selfie with the phone covering half her face, harsh flash"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1132,7 +1267,7 @@
       "interests": [
         "tv"
       ],
-      "avatar": null,
+      "avatar": "avatars/tyler/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1140,7 +1275,10 @@
       "agentic_directive": {
         "reply_delay_seconds": 45,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "couch selfie lit only by the glow of a TV, dim"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1174,7 +1312,11 @@
       "agentic_directive": {
         "reply_delay_seconds": 60,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "outside squinting, face half hidden by the cap and sunglasses, low resolution",
+          "six women at a party in a group photo, she is hard to pick out, flash-blown and blurry"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1202,7 +1344,7 @@
       "interests": [
         "stuff"
       ],
-      "avatar": null,
+      "avatar": "avatars/chris/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1210,7 +1352,11 @@
       "agentic_directive": {
         "reply_delay_seconds": 30,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "full-length mirror photo in a hallway, small in the frame, wide-angle distortion",
+          "standing in front of a rental car holding the keys, sunglasses, midday glare"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1236,7 +1382,7 @@
       "looking_for": "female",
       "bio": "Ask me anything I guess.",
       "interests": [],
-      "avatar": null,
+      "avatar": "avatars/dana/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1244,7 +1390,10 @@
       "agentic_directive": {
         "reply_delay_seconds": 90,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "in a dim bedroom looking slightly off camera, grainy, washed-out filter"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1272,7 +1421,7 @@
       "interests": [
         "movies"
       ],
-      "avatar": null,
+      "avatar": "avatars/kyle/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1280,7 +1429,10 @@
       "agentic_directive": {
         "reply_delay_seconds": 45,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "on a river bank in waders holding a small trout, stiff smile"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1306,7 +1458,7 @@
       "looking_for": "male",
       "bio": "Hi.",
       "interests": [],
-      "avatar": null,
+      "avatar": "avatars/jess/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1314,7 +1466,10 @@
       "agentic_directive": {
         "reply_delay_seconds": 60,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "extreme close-up selfie from below, ceiling visible, forehead cut off"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1342,7 +1497,7 @@
       "interests": [
         "music"
       ],
-      "avatar": null,
+      "avatar": "avatars/sam/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1350,7 +1505,11 @@
       "agentic_directive": {
         "reply_delay_seconds": 30,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "at an outdoor festival, face half in shadow, looking away from the camera",
+          "friends at a beach, backlit by the sun so everyone is nearly a silhouette"
+        ]
       },
       "script_bank": {
         "opener": [
@@ -1376,7 +1535,7 @@
       "looking_for": "female",
       "bio": "Busy most days.",
       "interests": [],
-      "avatar": null,
+      "avatar": "avatars/alex/1.jpg",
       "personality": "Low effort, no curiosity. Answers everything the same way.",
       "speaking_style": "One word or a stock reply, no punctuation, no questions.",
       "archetype": "Dry_Texter",
@@ -1384,7 +1543,11 @@
       "agentic_directive": {
         "reply_delay_seconds": 90,
         "ghosting_trigger_turn": null,
-        "money_request_trigger_turn": null
+        "money_request_trigger_turn": null,
+        "photo_captions": [
+          "webcam-quality selfie at a desk, grainy, looking at the screen",
+          "a tiny figure standing far away in front of a famous monument, barely recognisable"
+        ]
       },
       "script_bank": {
         "opener": [

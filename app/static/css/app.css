@@ -29,6 +29,10 @@ input, select, textarea { font: inherit; padding: .5rem; border: 1px solid #ddd0
 .photo-nav { position: absolute; top: 50%; transform: translateY(-50%); border: 0; width: 2rem; height: 2.6rem; font-size: 1.6rem; line-height: 1; color: #fff; background: rgba(0,0,0,.35); cursor: pointer; }
 .photo-nav.prev { left: 0; border-radius: 0 8px 8px 0; }
 .photo-nav.next { right: 0; border-radius: 8px 0 0 8px; }
+.card-photos.match-photos { max-width: 240px; }
+.card-photos.peek-photos { max-width: 220px; margin-top: .6rem; }
+.profile-peek { margin: .4rem 0 .8rem; }
+.profile-peek summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
 .photo-dots { position: absolute; top: .5rem; left: 0; right: 0; display: flex; gap: .3rem; justify-content: center; }
 .photo-dots .dot { width: 2rem; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); }
 .photo-dots .dot.active { background: #fff; }

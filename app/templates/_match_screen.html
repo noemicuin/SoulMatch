@@ -1,7 +1,8 @@
 {% from "_avatar.html" import avatar_content %}
+{% from "_photos.html" import photo_carousel %}
 <div class="match-screen center">
   <h1>It's a match!</h1>
-  <div class="avatar big">{{ avatar_content(bot) }}</div>
+  {% if bot.photos %}{{ photo_carousel(bot, "match-photos") }}{% else %}<div class="avatar big">{{ avatar_content(bot) }}</div>{% endif %}
   <p>You and <strong>{{ bot.display_name }}</strong> liked each other.</p>
   <a class="btn primary" href="/chat/{{ match.id }}">Send a message</a>
   <a class="btn" href="/browse">Keep swiping</a>

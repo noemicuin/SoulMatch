@@ -42,12 +42,10 @@ Built with the OpenAI Agents SDK in `app/agents/` (schemas, tools, prompts, char
 - **Deploy:** run `fly deploy --ha=false` from a local checkout. The README has the full steps.
 
 ## Photos
-12 of 36 personas have AI-generated photos (32 images, made with `scripts/generate_avatars.py`). The first photo also shows as the small portrait on the match screen, the matches list and the chat header.
+All 36 personas have AI-generated photos (91 images, OpenAI `gpt-image-2`, about $4, made with `scripts/generate_avatars.py`). Every photo shows on the swipe card, the match screen and the chat. Each persona has `photo_captions` in its `agentic_directive`, so the agent knows what its photos show.
 
 ## Still to do
-- **Photos:** generate the other 24 personas' photos (about $3 to $4), then set their `avatar` in `data/personas.json`. The OpenAI key in the local shell has no credits, so the generator needs a key with credits.
 - **Design refresh:** the onboarding, browse and chat pages need a cleaner, sleeker look.
-- **Deploy the latest code:** time-aware replies are not on the live site until the next `fly deploy --ha=false`.
 - **Optional test tasks:** property and unit test tasks 3.10-3.15, 4.10-4.16 and 5.3 are still open.
 - **Optional cleanup:** `behavior.py` is still the full scripted decision logic, now used only as the fallback, so it could be slimmed.
 - **Optional:** tell the couple, not only the chat, when the agent unmatches for distress.

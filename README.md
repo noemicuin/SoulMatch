@@ -83,7 +83,7 @@ Traces are grouped as one session per match (`match-<id>`) and carry `metadata.r
 `python -m scripts.agent_smoke` runs a few real agent turns in the terminal without the web app.
 
 ## Profile photos
-Twelve personas, four of each type, have AI-generated photos in `app/static/avatars/<display name>/1.jpg, 2.jpg, ...`. The rest show their initial for now. The first photo also appears as the small round portrait on the match screen, in the matches list and in the chat header. Folders use the public display name, not the persona id, because the id reveals the type and photo paths are sent to browsers.
+All 36 personas have AI-generated photos (91 in total, two or three each) in `app/static/avatars/<display name>/1.jpg, 2.jpg, ...`, made with OpenAI `gpt-image-2`. Every photo shows on the swipe card, on the match screen, and under "View photos" in the chat, with arrows to flick through them. The first photo is also the small round portrait in the matches list and the chat header. Folders use the public display name, not the persona id, because the id reveals the type and photo paths are sent to browsers.
 
 The shots follow dating-app tropes across a spread of ethnicities and regions. Catfish get model shots and travel or activity shots. Ghosters get ordinary phone photos and group photos. Dry Texters get fish, mirror, car and sunglasses photos. Everyone is a fictional adult and fully clothed. Later photos are edits of the first, so the face stays the same.
 ```bash
@@ -91,7 +91,7 @@ COOKIE_SECRET=x python -m scripts.generate_avatars --dry-run              # shot
 COOKIE_SECRET=x python -m scripts.generate_avatars --only catfish-lucas   # one persona (paid)
 COOKIE_SECRET=x python -m scripts.generate_avatars                        # every missing photo (paid)
 ```
-The full shot list (36 personas, 91 photos, about $4 to $5) is in `scripts/generate_avatars.py`. After generating, set the persona's `avatar` in `data/personas.json` to `avatars/<name>/1.jpg` and restart.
+The full shot list is in `scripts/generate_avatars.py`. The whole set cost about $4. After generating, run `COOKIE_SECRET=x python -m scripts.generate_avatars --sync-personas`. It sets each persona's `avatar` and writes `photo_captions` into its `agentic_directive`, so the persona knows what its own photos show and can answer "nice fish!" in character. The generator uses `OPENAI_API_KEY` from `.env` if set, else from the shell.
 
 ## Deploy (Fly.io)
 The live app runs as one always-on Fly Machine (app `soulmatch`, region `iad`) with a 1 GB volume for the SQLite file. Everything is behind the site password: pages, photos and the chat sockets. `fly.toml` sets `REQUIRE_SITE_PASSWORD=true`, so it will not start without one. Deploys go from your machine, so no GitHub connection is needed.

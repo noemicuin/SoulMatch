@@ -1,0 +1,12 @@
+{# Photo carousel for a bot: every photo, with arrows and dots when there is more than one.
+   Needs /static/js/photos.js on the page. #}
+{% macro photo_carousel(person, extra_class="") -%}
+<div class="card-photos {{ extra_class }}">
+  {% for ph in person.photos %}<img class="card-photo{% if loop.first %} active{% endif %}" src="/static/{{ ph }}" alt="{{ person.display_name }}, photo {{ loop.index }} of {{ person.photos|length }}"{% if not loop.first %} loading="lazy"{% endif %}>{% endfor %}
+  {% if person.photos|length > 1 %}
+  <button type="button" class="photo-nav prev" aria-label="Previous photo">&lsaquo;</button>
+  <button type="button" class="photo-nav next" aria-label="Next photo">&rsaquo;</button>
+  <div class="photo-dots">{% for ph in person.photos %}<span class="dot{% if loop.first %} active{% endif %}"></span>{% endfor %}</div>
+  {% endif %}
+</div>
+{%- endmacro %}
