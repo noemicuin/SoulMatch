@@ -206,6 +206,15 @@ Property tests use Hypothesis, are optional sub-tasks, run at least 100 examples
     - `promptfoo/`: Python provider that runs one real agent turn, 18 adversarial cases, `run.sh`; keep it out of `pytest`; all cases pass with `--repeat 3`
     - Add ruff, mypy, and pre-commit for `app/agents/` and the agent tests; add `scripts/agent_smoke.py`
     - _Requirements: 18.1, 18.2, 18.3, 9.11, 9.12_
+  - [x] 4.22 [Dev B] Time-aware replies
+    - `agents/clock.py`; `chat.js` sends the browser timezone; `TurnInput.local_time`; prompt rule; tests
+    - _Requirements: 9.15_
+  - [x] 4.23 [Dev B] Persona photos and photo carousel
+    - `scripts/generate_avatars.py` shot list; 12 personas generated; serializer lists photos; swipe-card carousel; portrait on match screen, matches list and chat
+    - _Requirements: 4.4_
+  - [x] 4.24 [Dev B] Hosting with a site password
+    - Password gate middleware and login page, `Secure` cookies, Dockerfile, `fly.toml`, deploy notes; deployed as Fly app `soulmatch`
+    - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 - [x] 5. Integration (both developers)
   - [x] 5.1 [Both] Wire the chat page to the bot chat WebSocket
     - `app/static/js/bot_chat.js` and `chat.html`: connect to `/ws/bot-chat/{match_id}`, send messages that reach `handle_user_message`, show typing indicator, replies, Moments, and "Delivered" then "Read" on ghosted Matches; load history on connect and reconnect

@@ -249,7 +249,8 @@ The money request is fictional text only. The app has no payment feature and nev
 **Modules**:
 - `prompts.py`: one central instruction text for every bot (how to act and how not to act), plus the per-persona character section built from the directive.
 - `characters.py`: the character spec built from the bot User row and its `agentic_directive`, and the tool permissions per archetype.
-- `schemas.py`: Pydantic models. `TurnInput` (turn count, interest, money already requested, user summary, history, latest message) is given to the model as JSON. `TurnDecision` is a discriminated union of `SendMessage`, `AskForMoney`, `Unmatch`, and `Ghost`. `AskForMoney` allows only fixed scenarios, bounded amounts, and a short lead-in, and renders fixed wording.
+- `schemas.py`: Pydantic models. `TurnInput` (turn count, interest, money already requested, user summary, history, latest message, local time) is given to the model as JSON.
+- `clock.py`: turns the timezone the browser sends into local time and part of the day (for example "Tuesday 9:42 PM (late night)"). Unknown timezone names give no time. `TurnDecision` is a discriminated union of `SendMessage`, `AskForMoney`, `Unmatch`, and `Ghost`. `AskForMoney` allows only fixed scenarios, bounded amounts, and a short lead-in, and renders fixed wording.
 - `tools.py`: the four function tools. Each validates its arguments, checks the archetype's permission and the one-ask limit, and stores the decision on the run context. A problem is returned to the model as an error string so it can retry. Tools never write to the database.
 - `guardrails.py`: text checks applied to every tool text: no links or web addresses, no account numbers or payment services, no AI reveal, no explicit terms, a length cap.
 - `runner.py`: builds the agent, runs it on one long-lived event loop with a timeout and a maximum number of model turns, stops the run once a tool has stored a decision, and builds the `agent_run` row. It never raises: any failure returns no decision, and the caller uses the scripted path.
@@ -392,6 +393,10 @@ SoulMatch/
 5. **Delays**: replies are delayed by the persona's reply delay scaled by `speed_multiplier`. A ghoster that ghosts shows "Delivered" then "Read" with no reply.
 6. **Opening moves**: Some personas message first after the instant match, using their scripted `opener` lines.
 7. **Safety**: Users are told up front that all matches are simulated AI personas. The agent is tested with a Promptfoo red-team suite.
+
+## Hosting
+
+The app runs on Fly.io as one always-on machine with a volume for the SQLite file. A single machine is required, because delayed replies and chat connections live in memory. A site-wide password gate (`app/services/gate.py`, a pure ASGI middleware) covers pages, static files, photos and WebSockets, so the deployed URL is usable only by people with the password. Login attempts are rate limited per client. Cookies are marked `Secure` behind https, and secrets are Fly secrets.
 
 ## Partner Chat
 

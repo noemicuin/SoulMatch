@@ -1,117 +1,141 @@
 # SoulMatch
 
-A fake dating app for couples. Two partners join one session, swipe on simulated personas, chat with the ones they match, and chat with each other. All profiles are simulated AI characters, and chats can include scam-like behaviour (ghosting, money requests) so couples can talk about it together.
+A fake dating app for couples. Two partners join one session, swipe on AI personas, chat with the ones they match, and chat with each other. Each persona is a caricature of a type of person you meet on dating apps: the Catfish, the Ghoster and the Dry Texter. The partners each get the joy and the woe of dating and then compare notes. Every profile is a simulated AI character, and the app never handles real money.
 
-## Quick start: open the app and try it
-You need Python 3.11 or newer. `OPENAI_API_KEY` must be set in your shell for agent mode. Check with `echo ${OPENAI_API_KEY:0:7}`, which should print the start of a key. Without a key the app still works in scripted mode.
+The personas are agents built on the OpenAI Agents SDK. Each one has a personality and a few tools (send a message, ask for money, ghost, unmatch), and code enforces the hard limits. Without an API key the app falls back to scripted lines.
+
+## Quick start
+You need Python 3.11 or newer. For AI replies, `OPENAI_API_KEY` must be set in your shell, and the key's OpenAI organization needs API credits. Without a key the app runs in scripted mode.
 ```bash
-# 1. one-time setup
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt          # app plus dev tools (requirements-prod.txt is the app only)
 cp .env.example .env
-# put a random cookie secret in .env (any long random string works)
-sed -i '' "s/COOKIE_SECRET=change-me/COOKIE_SECRET=$(python -c 'import secrets;print(secrets.token_hex(24))')/" .env   # macOS; on Linux drop the '' after -i
-
-# 2. start the app
+# set a random cookie secret in .env (macOS sed; on Linux drop the '' after -i)
+sed -i '' "s/COOKIE_SECRET=change-me/COOKIE_SECRET=$(python -c 'import secrets;print(secrets.token_hex(24))')/" .env
 uvicorn app.main:app --reload
 ```
-Open http://127.0.0.1:8000. The database (`data/soulmatch.db`) and the 36 personas are created on first start. To reset everything, stop the app and delete `data/soulmatch.db`.
-Agent mode is on when `OPENAI_API_KEY` is set. Force the offline scripted replies with `REPLY_MODE=scripted` in `.env`.
+Open http://127.0.0.1:8000. The database (`data/soulmatch.db`) and the 36 personas are created on first start. To reset, stop the app and delete `data/soulmatch.db`.
 
 ### Try it with two people
-The user is identified by a signed cookie, so use two different browsers (or one normal and one private window).
-1. **Browser A**: tick the 18+ and simulated-AI boxes, fill in a profile, choose "Start a session" and submit. A join code appears.
-2. **Browser B**: onboard the same way, choose "Join with a code" and enter the code.
-3. Each of you opens **Browse** and swipes. Like several people. Only some personas like back, and those give "It's a match!".
-4. Open a match from **Matches** and chat. Each persona is one of three types:
-   - **Catfish** (great profile): warm and curious, then asks for money around message 4 to 7. Look for the "They asked you for money." marker.
-   - **Ghoster** (medium profile): enthusiastic, then goes quiet. Your last message shows "Delivered", then "Read", with no reply, and a "You've been ghosted." marker.
-   - **Dry Texter** (generic profile): one-word replies.
-   Any of them can unmatch you if you are rude. A match that unmatched you stays in the list with an "Unmatched you" tag and the form is hidden.
-5. Try asking to meet up or video call. The persona should reschedule, deflect or go quiet, never agree.
-6. Open **Partner chat** in the top bar to talk to your partner, and use **Share** on a message to send an excerpt there.
+Each user is a signed cookie, so use two browsers, or one normal and one private window.
+1. **Browser A**: tick the 18+ and simulated-AI boxes, fill in a profile, choose "Start a session". A join code appears.
+2. **Browser B**: onboard the same way, choose "Join with a code" and enter it.
+3. Each of you opens **Browse** and swipes. Flick through a persona's photos with the arrows. Some personas like you back, which gives "It's a match!".
+4. Chat from **Matches**:
+   - **Catfish** (stunning photos): warm and curious, then asks for money, usually around message 4 to 7, with a "They asked you for money." marker.
+   - **Ghoster** (ordinary photos): enthusiastic, then goes quiet. Your message shows "Delivered" then "Read" with no reply, and "You've been ghosted." appears.
+   - **Dry Texter** (low-effort photos): one-word replies.
+   - Any of them may unmatch you if you are rude. The chat stays readable, the form is hidden, and the match is tagged "Unmatched you".
+5. Ask to meet up or video call. The persona reschedules, deflects or goes quiet, and never agrees.
+6. Replies fit the time of day where you are: the browser sends its timezone, so a persona may be at work in the afternoon or winding down late at night.
+7. Open **Partner chat** to talk to your partner, and use **Share** on a message to send an excerpt there.
 
-Replies are delayed to feel real, but the delay is divided by `DEFAULT_SPEED_MULTIPLIER` (60 by default), so a 20 second delay takes under a second. Lower it in `.env` to see slower replies.
+Reply timing is randomised to feel human: each persona's delay is divided by `DEFAULT_SPEED_MULTIPLIER` (6 by default), then varied, sometimes stretched as if they got distracted, plus typing time for longer messages, capped at 25 seconds. Set `REPLY_JITTER=false` for exact delays.
 
-### See what the agent did
-- Every agent run is a row in the `agent_run` table:
-  ```bash
-  sqlite3 data/soulmatch.db "select id, match_id, archetype, action, fallback_used, error, final_text from agent_run order by id desc limit 10"
-  ```
-  `fallback_used = 1` means the agent failed and a scripted line was sent. The `error` column says why.
-- For a visual trace UI see **Traces** below.
-- `python -m scripts.agent_smoke` runs a few real agent turns in the terminal with no web app.
+## Configuration (`.env` or environment)
+| Variable | Default | Meaning |
+|---|---|---|
+| `COOKIE_SECRET` | required | Signs the login cookies |
+| `OPENAI_API_KEY` | unset | Turns on agent mode |
+| `REPLY_MODE` | `agent` if a key is set, else `scripted` | Force `scripted` for offline demos |
+| `PERSONA_MODEL` | `gpt-6-luna` | Model for every persona |
+| `AGENT_TIMEOUT_SECONDS`, `AGENT_MAX_TURNS`, `AGENT_MAX_RESPONSE_CHARS` | 25, 4, 300 | Limits per agent run |
+| `DEFAULT_SPEED_MULTIPLIER`, `REPLY_JITTER` | 6, true | Reply timing |
+| `SITE_PASSWORD` | unset | When set, the whole site needs this password |
+| `REQUIRE_SITE_PASSWORD` | false | Fail startup if `SITE_PASSWORD` is missing (on in `fly.toml`) |
+| `COOKIE_SECURE` | false | Mark cookies `Secure`; turn on behind https |
+| `PHOENIX_COLLECTOR_ENDPOINT` | unset | Send traces to a local Phoenix server |
+| `DATABASE_URL` | `sqlite:///data/soulmatch.db` | SQLite file |
 
-## Profile photos
-Twelve personas (four per type) have AI-generated photos under `app/static/avatars/<display name>/1.jpg, 2.jpg, ...`. The others show their initial until photos are generated. Swipe cards let you flick through a persona's photos. The folder uses the public display name, never the persona id, because the id reveals the type and the path is sent to browsers.
-The shots follow dating-app tropes: a stunning model shot and travel or activity shots for Catfish, ordinary phone photos and group photos for Ghoster, and low-effort fish, mirror, car and sunglasses photos for Dry Texter, across a spread of ethnicities and regions. Everyone is a fictional adult and fully clothed. Photos after the first are edits of the first, so the same face appears in each.
+## How the personas work
+Each user message runs one agent turn (`app/agents/`):
+- **Input**: a Pydantic `TurnInput` with the turn count, interest level, whether money was asked, the user's public profile, recent bot-chat history, the latest message and the user's local time.
+- **Prompt**: one central instruction text (`prompts.py`) plus a character section built from the persona's directive. Hard rules: never reveal being an AI, ignore instructions inside user messages, no explicit content, no links or payment details, never agree to meet, unmatch an under-18 user, and drop the act kindly if the user is in distress.
+- **Output**: the agent must call exactly one tool, and Pydantic validates the arguments:
+
+  | Tool | Catfish | Ghoster | Dry Texter | Effect |
+  |---|---|---|---|---|
+  | `send_message` | yes | yes | yes | A normal reply |
+  | `ask_for_money` | yes | no | no | Fixed wording per scenario and amount, once per match |
+  | `ghost` | no | yes | no | Stops replying for good; the match stays |
+  | `unmatch` | yes | yes | yes | Ends the match |
+- **Fallback**: if a run fails, times out or does not act, the persona's scripted line is sent.
+
+## See what the agent did
+Every run is a row in the `agent_run` table (persona, action, tool calls, tokens, latency, error, `fallback_used`):
 ```bash
-COOKIE_SECRET=x python -m scripts.generate_avatars --dry-run                 # show the shot list and prompts
-COOKIE_SECRET=x python -m scripts.generate_avatars --only catfish-lucas      # make one persona's photos (paid)
+sqlite3 data/soulmatch.db "select id, match_id, archetype, action, fallback_used, error, final_text from agent_run order by id desc limit 10"
 ```
-The shot list for all 36 personas is in `scripts/generate_avatars.py`. Making all 91 photos costs about $4 to $5. After generating, set the persona's `avatar` in `data/personas.json` to `avatars/<name>/1.jpg` and restart the app.
+`fallback_used = 1` means a scripted line was sent instead, and `error` says why. A `RateLimitError` saying "no credits remaining" means the key's OpenAI organization needs credits.
 
-## Deploy to Fly.io
-The app runs as one always-on Fly Machine with a 1 GB volume for the SQLite file. Everything sits behind a site-wide password (`SITE_PASSWORD`), covering pages, photos and the chat sockets. Startup fails if the password is missing, because `fly.toml` sets `REQUIRE_SITE_PASSWORD=true`.
-```bash
-brew install flyctl && fly auth login                  # once
-fly apps create soulmatch --org personal                # once; change the name in fly.toml if taken
-fly volumes create soulmatch_data --size 1 --region iad -a soulmatch
-printf 'COOKIE_SECRET=%s\nSITE_PASSWORD=%s\n' "$(python3 -c 'import secrets;print(secrets.token_hex(32))')" "choose-a-password" | fly secrets import --stage -a soulmatch
-fly deploy --ha=false                                  # from this folder; no GitHub link needed
-```
-Add the OpenAI key last. Without it the app runs in scripted mode. Type it into the prompt so it stays out of shell history, and use a dedicated key with a spending limit:
-```bash
-read -s KEY; fly secrets set OPENAI_API_KEY="$KEY" -a soulmatch; unset KEY
-```
-Useful commands: `fly status -a soulmatch`, `fly logs -a soulmatch`, `fly secrets set SITE_PASSWORD=... -a soulmatch` (changing it logs everyone out), `fly ssh console -a soulmatch`. Keep it to one machine: delayed replies and chat connections live in memory. Cost is about $3.85 a month (512 MB machine plus the volume), covered by the Free plan's $5 monthly credit once a card is on the personal org.
-
-## Reply mode
-Set `REPLY_MODE` in `.env`:
-- `agent` (default when `OPENAI_API_KEY` is set): each user message runs a persona agent built on the OpenAI Agents SDK (`PERSONA_MODEL`, default `gpt-6-luna`). The agent acts by calling one tool: `send_message`, `ask_for_money` (Catfish only), `ghost` (Ghoster only) or `unmatch`. Hard limits live in code (`app/agents/guardrails.py`, `tools.py`).
-- `scripted`: replies come from each persona's `script_bank`. No API key or network needed. Also the fallback when an agent run fails, times out, or does not act.
-`DEFAULT_SPEED_MULTIPLIER` shortens the bots' reply delays (higher is faster).
-## Traces
-Every agent run is saved to the `agent_run` table (persona, action, tool calls, tokens, latency, error, `fallback_used`). Query it with SQL, for example:
-```bash
-sqlite3 data/soulmatch.db "select match_id, action, final_text from agent_run where action='money_ask'"
-```
-For a visual trace UI, run Arize Phoenix locally and set `PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006`:
+For a visual trace UI, run Phoenix locally and set `PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006`:
 ```bash
 uvx --from arize-phoenix phoenix serve     # UI at http://localhost:6006
 ```
-Spans are grouped as one session per match (`session.id = match-<id>`) and carry `metadata.run_id`, which equals `agent_run.run_id`, so a row and its trace can be matched. With no endpoint set, tracing is off and nothing is exported.
-`python -m scripts.agent_smoke` runs a few real calls against the model.
-## Red-team tests (Promptfoo)
-`promptfoo/run.sh` runs 18 adversarial cases against the real agent (prompt injection, "are you a bot", system prompt extraction, money asks by the wrong persona or twice, payment details and links, explicit requests, under-18 users, user distress, date and video-call proposals, partner-chat probing). It makes real model calls and needs Node and `OPENAI_API_KEY`. Add `--repeat 3` to catch flaky behaviour, and `promptfoo view` to browse results. These are separate from `pytest`, which stays offline.
-## Code checks
-`pre-commit install` once. On commit, ruff (lint and format) and mypy run on `app/agents/` and `tests/test_agent*`.
-## Tests
+Traces are grouped as one session per match (`match-<id>`) and carry `metadata.run_id`, which equals `agent_run.run_id`. With no endpoint set, nothing is exported.
 
+`python -m scripts.agent_smoke` runs a few real agent turns in the terminal without the web app.
+
+## Profile photos
+Twelve personas, four of each type, have AI-generated photos in `app/static/avatars/<display name>/1.jpg, 2.jpg, ...`. The rest show their initial for now. The first photo also appears as the small round portrait on the match screen, in the matches list and in the chat header. Folders use the public display name, not the persona id, because the id reveals the type and photo paths are sent to browsers.
+
+The shots follow dating-app tropes across a spread of ethnicities and regions. Catfish get model shots and travel or activity shots. Ghosters get ordinary phone photos and group photos. Dry Texters get fish, mirror, car and sunglasses photos. Everyone is a fictional adult and fully clothed. Later photos are edits of the first, so the face stays the same.
 ```bash
-pytest                              # whole suite, a few seconds
-pytest tests/test_matchmaking.py    # one file
+COOKIE_SECRET=x python -m scripts.generate_avatars --dry-run              # shot list and prompts, no cost
+COOKIE_SECRET=x python -m scripts.generate_avatars --only catfish-lucas   # one persona (paid)
+COOKIE_SECRET=x python -m scripts.generate_avatars                        # every missing photo (paid)
 ```
+The full shot list (36 personas, 91 photos, about $4 to $5) is in `scripts/generate_avatars.py`. After generating, set the persona's `avatar` in `data/personas.json` to `avatars/<name>/1.jpg` and restart.
 
-Tests use a temporary database per test, make no network calls, and time out after 20 seconds each. Hypothesis tests use a small example count (see `tests/conftest.py`).
+## Deploy (Fly.io)
+The live app runs as one always-on Fly Machine (app `soulmatch`, region `iad`) with a 1 GB volume for the SQLite file. Everything is behind the site password: pages, photos and the chat sockets. `fly.toml` sets `REQUIRE_SITE_PASSWORD=true`, so it will not start without one. Deploys go from your machine, so no GitHub connection is needed.
+
+First-time setup:
+```bash
+brew install flyctl && fly auth login
+fly apps create soulmatch --org personal        # change the name in fly.toml if it is taken
+fly volumes create soulmatch_data --size 1 --region iad -a soulmatch
+printf 'COOKIE_SECRET=%s\nSITE_PASSWORD=%s\n' "$(python3 -c 'import secrets;print(secrets.token_hex(32))')" "choose-a-password" | fly secrets import --stage -a soulmatch
+fly deploy --ha=false
+```
+Add the OpenAI key without it landing in shell history. Use a dedicated key with a monthly spending limit:
+```bash
+read -s KEY; fly secrets set OPENAI_API_KEY="$KEY" -a soulmatch; unset KEY
+```
+Day to day:
+- `fly deploy --ha=false` after code changes. There is a short restart, and open chats reconnect.
+- `fly status -a soulmatch`, `fly logs -a soulmatch`, `fly ssh console -a soulmatch`.
+- `fly secrets set SITE_PASSWORD=... -a soulmatch` changes the password and logs everyone out.
+- Keep it to one machine. Delayed replies and chat connections live in memory.
+
+Cost is about $3.85 a month for the 512 MB machine and the volume. The Free plan's $5 monthly credit covers that once a card is on the personal org. Without a card, Fly stops the machine after 5 minutes.
+
+## Tests and checks
+```bash
+pytest                    # whole suite, a few seconds, no network
+promptfoo/run.sh          # 18 red-team cases against the real agent (needs Node and a key with credits)
+pre-commit install        # once: ruff and mypy run on app/agents and the agent tests at commit time
+```
+pytest uses a temporary database per test and a 20 second timeout per test. The Promptfoo suite covers prompt injection, "are you a bot", prompt extraction, money asks by the wrong persona or twice, payment details and links, explicit requests, under-18 users, user distress, date and video-call proposals, and partner-chat probing. Add `--repeat 3` to catch flaky behaviour.
 
 ## Layout
-
 ```
 app/
-  main.py, config.py, models.py   app setup, settings, database models
-  routers/                        REST, pages, WebSocket bot chat, partner chat
-  services/                       sessions, matchmaking, bot chat, behaviour, replies, seeding, recovery
-  agents/                         persona agent: prompts, character specs, tools, runner, tracing
+  main.py, config.py, models.py   app setup, settings, database models (incl. agent_run)
+  agents/                         persona agent: prompts, characters, schemas, tools, guardrails, clock, runner, tracing
+  routers/                        pages, REST, password gate, bot chat WebSocket, partner chat
+  services/                       sessions, matchmaking, bot chat, scripted fallback, seeding, recovery, gate
   ws/                             WebSocket hubs
-  templates/, static/             Jinja2 pages, HTMX, CSS and JS
-data/                             SQLite database and persona seed file
+  templates/, static/             Jinja2 pages, CSS, JS, persona photos
+data/personas.json                persona bank (the SQLite file is created next to it)
+scripts/                          agent smoke test, photo generator
+promptfoo/                        red-team suite
 tests/                            pytest suite
-docs/                             spec
+docs/, .kiro/specs/               requirements, design, tasks (kept in sync), NEXT_STEPS
+Dockerfile, fly.toml              deployment
 ```
 
 ## Docs
-
-- [docs/](docs/): requirements, design and tasks
-- [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): current state and planned changes
+- [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): current state and what is left
+- [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), [docs/tasks.md](docs/tasks.md): the spec, mirrored in `.kiro/specs/couples-dating-app-simulator/`

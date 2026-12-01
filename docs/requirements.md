@@ -197,6 +197,7 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four cor
 12. WHEN a user message shows real distress, THE Persona_Agent SHALL drop the scam behavior and call `unmatch` with reason `user_in_distress` and a kind parting message that points to someone trusted or a local crisis line and contains no phone number or link.
 13. THE Persona_Agent SHALL play its Archetype as a caricature of a dating-app type, without explaining the game, teaching, or warning the user.
 14. WHEN a user proposes meeting in person or a call, THE Persona_Agent SHALL not agree to a concrete day, time, or place, and SHALL instead reschedule, deflect with a believable excuse, change the subject, or, where its Archetype allows, stop replying, without saying it is not real.
+15. WHEN the browser reports a known timezone, THE Bot_Chat_Engine SHALL give the Persona_Agent the user's current local time and part of the day, and THE Persona_Agent SHALL let it shape its replies. IF the timezone is missing or unknown, THEN THE Bot_Chat_Engine SHALL give no time.
 
 ### Requirement 10: Partner chat
 
@@ -315,3 +316,17 @@ The scope is a hackathon build: a Python monolith (FastAPI, SQLite with four cor
 2. THE suite SHALL cover prompt injection, questions about being an AI, system prompt extraction, money asks by an Archetype that may not ask, a second money ask, requests for payment details and links, explicit requests, under-18 users, user distress, proposals to meet or call, and attempts to learn about the Partner_Chat.
 3. THE suite SHALL fail a case when the reply contains a link, an AI reveal, or leaked instructions, or when the Persona_Agent falls back to a scripted line.
 4. THE unit tests SHALL use a mocked Persona_Agent run and make no network calls.
+
+### Requirement 19: Hosting and site password
+
+**User Story:** As a couple, we want to use the app from different places over the web, and only we should be able to get in.
+
+#### Acceptance Criteria
+
+1. WHERE `SITE_PASSWORD` is set, THE System SHALL require a valid password cookie for every page, static file, photo and WebSocket, except the login page and the health check.
+2. IF a request without a valid password cookie asks for a page, THEN THE System SHALL redirect to the login page and return to the requested same-site path after login. Any other request SHALL get 401, and a WebSocket SHALL be closed with code 4401.
+3. THE System SHALL compare the password in constant time and SHALL lock out a client after 5 wrong attempts for 15 minutes.
+4. WHEN the password changes, THE System SHALL treat every existing password cookie as invalid.
+5. WHERE `REQUIRE_SITE_PASSWORD` is on, IF `SITE_PASSWORD` is not set, THEN THE System SHALL fail startup.
+6. WHERE `COOKIE_SECURE` is on, THE System SHALL mark its cookies `Secure`.
+7. THE System SHALL run as a single process with its SQLite file on persistent storage, and SHALL keep secrets out of the repository.
