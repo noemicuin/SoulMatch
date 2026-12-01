@@ -1,5 +1,7 @@
 """bot_chat with the persona agent. ``agent_runner.run_turn`` is replaced: no network."""
 
+import uuid
+
 import pytest
 from sqlmodel import select
 
@@ -26,7 +28,7 @@ def fake_run(monkeypatch, decision):
     def run_turn(*, bot, match, user, turn_input, money_requested, ghosted=False, settings=None):
         seen["input"] = turn_input
         row = AgentRun(
-            run_id=f"r{len(seen)}",
+            run_id=uuid.uuid4().hex,
             match_id=match.id,
             bot_id=bot.id,
             action=decision.action if decision else "none",

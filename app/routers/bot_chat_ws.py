@@ -95,7 +95,8 @@ async def bot_chat_ws(websocket: WebSocket, match_id: int) -> None:
                 if match is None:
                     await websocket.send_json({"type": "error", "error": "Chat not available."})
                     continue
-                actions = await asyncio.to_thread(bot_chat.handle_user_message, match, text, db)
+                tz = data.get("tz") if isinstance(data, dict) else None
+                actions = await asyncio.to_thread(bot_chat.handle_user_message, match, text, db, tz)
             for action in actions:
                 hub.schedule(user_id, _payload(action), action.delay_seconds)
     except WebSocketDisconnect:

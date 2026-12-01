@@ -20,6 +20,7 @@ from sqlmodel import Session as DBSession
 from sqlmodel import select
 
 from app.agents import runner as agent_runner
+from app.agents.clock import describe_local_time
 from app.agents.characters import build_character
 from app.agents.schemas import AskForMoney, Ghost, HistoryItem, SendMessage, Unmatch
 from app.config import get_settings
@@ -163,13 +164,16 @@ def _agent_history(s: DBSession, row: Match, latest_text: str) -> list[HistoryIt
             for m in rows]
 
 
-def _agent_actions(s: DBSession, row: Match, bot: User, text: str, now: datetime) -> list[BotAction] | None:
+def _agent_actions(
+    s: DBSession, row: Match, bot: User, text: str, now: datetime, tz: Optional[str] = None
+) -> list[BotAction] | None:
     """Let the persona agent act on the user's message. None means: use the scripted path."""
     user = s.get(User, row.user_id)
     turn_input = agent_runner.build_turn_input(
         user=user, history=_agent_history(s, row, text), turn_count=row.turn_count or 0,
         interest=row.interest_level if row.interest_level is not None else INITIAL_INTEREST,
-        money_requested=bool(row.money_requested), message=text)
+        money_requested=bool(row.money_requested), message=text,
+        local_time=describe_local_time(tz, now))
     result = agent_runner.run_turn(bot=bot, match=row, user=user, turn_input=turn_input,
                                    money_requested=bool(row.money_requested),
                                    ghosted=bool(row.ghosted))
@@ -251,7 +255,9 @@ def on_match(match: Match, db: Optional[DBSession] = None) -> list[BotAction]:
         return actions
 
 
-def handle_user_message(match: Match, text: str, db: Optional[DBSession] = None) -> list[BotAction]:
+def handle_user_message(
+    match: Match, text: str, db: Optional[DBSession] = None, tz: Optional[str] = None
+) -> list[BotAction]:
     """Process a user message: store it, update state, let the Behavior Director pick the
     action and the Reply Generator supply text. Returns the actions to deliver."""
     with _db(db) as s:
@@ -272,7 +278,7 @@ def handle_user_message(match: Match, text: str, db: Optional[DBSession] = None)
         s.add(row)
 
         if row.status == "matched" and not row.ghosted and get_settings().reply_mode == "agent":
-            agent_actions = _agent_actions(s, row, bot, text, now)
+            agent_actions = _agent_actions(s, row, bot, text, now, tz)
             if agent_actions is not None:
                 s.add(row)
                 s.commit()

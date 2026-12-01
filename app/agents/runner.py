@@ -76,6 +76,7 @@ def build_turn_input(
     interest: float,
     money_requested: bool,
     message: str,
+    local_time: str = "",
 ) -> TurnInput:
     return TurnInput(
         turn_count=turn_count,
@@ -90,6 +91,7 @@ def build_turn_input(
         ),
         history=history[-HISTORY_FOR_AGENT:],
         latest_user_message=message,
+        local_time=local_time,
     )
 
 

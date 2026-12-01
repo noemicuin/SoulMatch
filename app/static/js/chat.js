@@ -14,6 +14,8 @@
   var shareText = document.getElementById("share-text");
   var shareStatus = document.getElementById("share-status");
   var seen = {};
+  var tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) {}
   var ws = null;
   var attempt = 0;
 
@@ -170,7 +172,7 @@
     var text = input.value.trim();
     if (!text) return;
     if (!ws || ws.readyState !== WebSocket.OPEN) { showError("Not connected. Reconnecting..."); return; }
-    ws.send(JSON.stringify({ text: text }));
+    ws.send(JSON.stringify({ text: text, tz: tz }));
     addMessage("user", text, null);
     input.value = "";
     showError("");

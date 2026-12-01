@@ -42,6 +42,10 @@ class TurnInput(_Strict):
         default_factory=list, description="Oldest first, excludes the latest message."
     )
     latest_user_message: str
+    local_time: str = Field(
+        default="",
+        description='Current time where the user is, e.g. "Tuesday 9:42 PM (late night)". Empty if unknown.',
+    )
 
 
 # ---------- structured output (the decision) ----------
