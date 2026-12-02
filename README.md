@@ -24,8 +24,8 @@ Open http://127.0.0.1:8000. The database (`data/soulmatch.db`) and the 36 person
 
 ### Try it with two people
 Each user is a signed cookie, so use two browsers, or one normal and one private window.
-1. **Browser A**: tick the 18+ and simulated-AI boxes, fill in a profile, choose "Start a session". A join code appears.
-2. **Browser B**: onboard the same way, choose "Join with a code" and enter it.
+1. **Browser A**: choose "Start a new session", fill in a profile and tick the 18+ and simulated-AI boxes. "Looking for" can be Men, Women or Everyone (bi). A join code appears.
+2. **Browser B**: choose "Join my partner", enter the code, and fill in a profile the same way.
 3. Each of you opens **Browse** and swipes. Flick through a persona's photos with the arrows. Some personas like you back, which gives "It's a match!".
 4. Chat from **Matches**:
    - **Catfish** (stunning photos): warm and curious, then asks for money, usually around message 4 to 7, with a "They asked you for money." marker.

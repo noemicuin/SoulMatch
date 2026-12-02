@@ -10,11 +10,12 @@ from sqlmodel import func, select
 
 from app.config import get_settings
 from app.models import Match, Message, Session, User, get_engine
+from app.services.profile import GENDERS, LOOKING_FOR
 
 JOIN_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no ambiguous 0/O/1/I
 JOIN_CODE_LENGTH = 6
 MAX_REAL_USERS = 2
-VALID_GENDERS = ("male", "female")
+VALID_GENDERS = GENDERS
 
 
 class SessionError(ValueError):
@@ -42,8 +43,8 @@ def _build_user(profile: dict, session_id: int, role: str) -> User:
     if gender not in VALID_GENDERS:
         raise SessionError("Gender must be 'male' or 'female'.")
     looking_for = profile.get("looking_for")
-    if looking_for not in VALID_GENDERS:
-        raise SessionError("Looking-for must be 'male' or 'female'.")
+    if looking_for not in LOOKING_FOR:
+        raise SessionError("Looking-for must be 'male', 'female' or 'everyone'.")
     age = profile.get("age")
     if not isinstance(age, int) or isinstance(age, bool) or age < 18:
         raise SessionError("You must be 18 or older.")

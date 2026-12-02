@@ -205,3 +205,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 
 .msg.shared-excerpt .bubble { font-style: italic; border-left: 3px solid var(--cyan); }
 #share-status a { color: var(--cyan); }
+
+/* Start / join toggle on the onboarding page */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; border: 0; padding: .3rem; margin: 0; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+.mode-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.mode-toggle label { display: block; text-align: center; padding: .55rem .8rem; border-radius: 999px; cursor: pointer; color: var(--muted); transition: background .15s, color .15s; }
+.mode-toggle input:checked + label { background: var(--accent); color: #fff; }
+.mode-toggle input:focus-visible + label { outline: 2px solid var(--cyan); outline-offset: 2px; }

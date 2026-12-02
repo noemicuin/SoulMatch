@@ -3,15 +3,19 @@
 {% block content %}
 <section class="panel">
   <h1>Find your match, together</h1>
-  <p class="muted">Start a couple session, or join your partner's with their code.</p>
+  <p class="muted">Start a new session, or join the one your partner already started.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" action="/onboarding" class="stack">
-    <fieldset class="choice">
-      <label><input type="radio" name="mode" value="create" {% if form.mode != 'join' %}checked{% endif %}> Start a session</label>
-      <label><input type="radio" name="mode" value="join" {% if form.mode == 'join' %}checked{% endif %}> Join with a code</label>
+    <fieldset class="mode-toggle" id="mode-toggle">
+      <legend class="sr-only">How are you joining?</legend>
+      <input type="radio" id="mode-create" name="mode" value="create" {% if form.mode != 'join' %}checked{% endif %}>
+      <label for="mode-create">Start a new session</label>
+      <input type="radio" id="mode-join" name="mode" value="join" {% if form.mode == 'join' %}checked{% endif %}>
+      <label for="mode-join">Join my partner</label>
     </fieldset>
-    <label>Join code (only if joining)
-      <input name="join_code" value="{{ form.join_code or '' }}" maxlength="12" autocomplete="off">
+    <label id="join-code-field" {% if form.mode != 'join' %}hidden{% endif %}>Your partner's join code
+      <input name="join_code" id="join-code" value="{{ form.join_code or '' }}" maxlength="12" autocomplete="off"
+             placeholder="e.g. K7Q2MX" {% if form.mode == 'join' %}required{% endif %}>
     </label>
     <label>Display name
       <input name="display_name" value="{{ form.display_name or '' }}" maxlength="50" required>
@@ -29,8 +33,9 @@
     <label>Looking for
       <select name="looking_for" required>
         <option value="">Choose...</option>
-        <option value="male" {% if form.looking_for == 'male' %}selected{% endif %}>Male</option>
-        <option value="female" {% if form.looking_for == 'female' %}selected{% endif %}>Female</option>
+        <option value="male" {% if form.looking_for == 'male' %}selected{% endif %}>Men</option>
+        <option value="female" {% if form.looking_for == 'female' %}selected{% endif %}>Women</option>
+        <option value="everyone" {% if form.looking_for == 'everyone' %}selected{% endif %}>Everyone (bi)</option>
       </select>
     </label>
     <label>Bio
@@ -46,4 +51,19 @@
     <button class="btn primary" type="submit">Continue</button>
   </form>
 </section>
+<script>
+  // Show the join code box only when joining a partner.
+  (function () {
+    var field = document.getElementById("join-code-field");
+    var input = document.getElementById("join-code");
+    function sync() {
+      var joining = document.getElementById("mode-join").checked;
+      field.hidden = !joining;
+      input.required = joining;
+      if (joining) input.focus();
+    }
+    document.getElementById("mode-create").addEventListener("change", sync);
+    document.getElementById("mode-join").addEventListener("change", sync);
+  })();
+</script>
 {% endblock %}

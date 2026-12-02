@@ -12,6 +12,9 @@ from app.models import User
 
 MIN_AGE = 18
 GENDERS = ("male", "female")
+# "everyone" is interested in both (bi).
+EVERYONE = "everyone"
+LOOKING_FOR = (*GENDERS, EVERYONE)
 REQUIRED_FIELDS = ("display_name", "age", "gender", "looking_for")
 PROFILE_FIELDS = ("display_name", "age", "gender", "looking_for", "bio", "interests", "avatar")
 MAX_NAME = 50
@@ -59,12 +62,15 @@ def validate_profile(data: dict[str, Any], partial: bool = False) -> dict[str, A
             raise ProfileValidationError("age is not valid.")
         clean["age"] = age
 
-    for field in ("gender", "looking_for"):
+    for field, allowed, message in (
+        ("gender", GENDERS, "gender must be 'male' or 'female'."),
+        ("looking_for", LOOKING_FOR, "looking_for must be 'male', 'female' or 'everyone'."),
+    ):
         if field in data:
             value = data[field]
             value = value.strip().lower() if isinstance(value, str) else value
-            if value not in GENDERS:
-                raise ProfileValidationError(f"{field} must be 'male' or 'female'.")
+            if value not in allowed:
+                raise ProfileValidationError(message)
             clean[field] = value
 
     if "bio" in data:

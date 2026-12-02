@@ -50,13 +50,19 @@ def get_feed(user: User, limit: int, db: Optional[DBSession] = None) -> list[Use
         swiped_ids = list(
             s.exec(select(Match.bot_id).where(Match.user_id == user.id)).all()
         )
+        from app.services.profile import EVERYONE
+
+        # The bot must be a gender the user wants (any, for "everyone"), and the bot must
+        # want the user's gender (or everyone).
+        wants_bot = True if user.looking_for == EVERYONE else (User.gender == user.looking_for)
+        bot_wants_user = (User.looking_for == user.gender) | (User.looking_for == EVERYONE)
         candidates = list(
             s.exec(
                 select(User)
                 .where(
                     User.kind == "bot",
-                    User.gender == user.looking_for,
-                    User.looking_for == user.gender,
+                    wants_bot,
+                    bot_wants_user,
                     User.id.not_in(swiped_ids),
                 )
                 .order_by(User.id)
