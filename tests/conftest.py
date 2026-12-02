@@ -48,6 +48,15 @@ def _isolated_db(tmp_path, monkeypatch):
     """Point the app's global engine at a fresh temp SQLite file for every test."""
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
     monkeypatch.setenv("OPENAI_API_KEY", "")
+    monkeypatch.setenv("PHOENIX_COLLECTOR_ENDPOINT", "")  # never export traces from tests
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "uploads"))
+    # No test may call the model: a real agent run fails fast and takes the scripted path.
+    from app.agents import runner as _runner
+
+    async def _no_network(*args, **kwargs):
+        raise RuntimeError("model calls are disabled in tests")
+
+    monkeypatch.setattr(_runner, "_run_agent", _no_network)
     monkeypatch.setenv("REPLY_MODE", "scripted")
     from app import config, models
 

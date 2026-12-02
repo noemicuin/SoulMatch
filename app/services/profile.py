@@ -95,7 +95,11 @@ def validate_profile(data: dict[str, Any], partial: bool = False) -> dict[str, A
         avatar = data["avatar"]
         if avatar is not None and not isinstance(avatar, str):
             raise ProfileValidationError("avatar must be text.")
-        clean["avatar"] = avatar.strip() or None if isinstance(avatar, str) else None
+        avatar = avatar.strip() or None if isinstance(avatar, str) else None
+        # Photo paths are set by the server after an upload, never from user input.
+        if avatar is not None and ("/" in avatar or "\\" in avatar or len(avatar) > 16):
+            raise ProfileValidationError("avatar must be a short text or emoji. Upload a photo instead.")
+        clean["avatar"] = avatar
 
     return clean
 

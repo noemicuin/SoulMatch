@@ -33,6 +33,9 @@ def create_app() -> FastAPI:
     app = FastAPI(title="SoulMatch", lifespan=lifespan)
     gate_module = importlib.import_module("app.services.gate")
     app.add_middleware(gate_module.SiteGate)
+    # Uploaded profile photos. Mounted first so it takes precedence over /static.
+    uploads = importlib.import_module("app.services.uploads")
+    app.mount("/static/uploads", StaticFiles(directory=str(uploads.upload_dir())), name="uploads")
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
     for name in ROUTER_MODULES:
         # A missing router module or missing `router` attribute is a hard error.

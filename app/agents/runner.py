@@ -77,6 +77,7 @@ def build_turn_input(
     money_requested: bool,
     message: str,
     local_time: str = "",
+    is_opener: bool = False,
 ) -> TurnInput:
     return TurnInput(
         turn_count=turn_count,
@@ -92,6 +93,7 @@ def build_turn_input(
         history=history[-HISTORY_FOR_AGENT:],
         latest_user_message=message,
         local_time=local_time,
+        is_opener=is_opener,
     )
 
 
@@ -181,7 +183,9 @@ def run_turn(
     settings = settings or get_settings()
     run_id = uuid.uuid4().hex
     char = build_character(bot)
-    ctx = TurnContext(allowed_tools=char.allowed_tools, money_requested=money_requested, ghosted=ghosted)
+    # An opener is always a plain message: no money ask, ghosting or unmatch on hello.
+    allowed = ("send_message",) if turn_input.is_opener else char.allowed_tools
+    ctx = TurnContext(allowed_tools=allowed, money_requested=money_requested, ghosted=ghosted)
     row = AgentRun(
         run_id=run_id,
         match_id=match.id,

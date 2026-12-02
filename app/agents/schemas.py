@@ -42,6 +42,9 @@ class TurnInput(_Strict):
         default_factory=list, description="Oldest first, excludes the latest message."
     )
     latest_user_message: str
+    is_opener: bool = Field(
+        default=False, description="True when you just matched and are sending the first message."
+    )
     local_time: str = Field(
         default="",
         description=(

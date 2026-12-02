@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     # Randomise reply timing (random factor, occasional long pause, typing time).
     reply_jitter: bool = True
     database_url: str = "sqlite:///data/soulmatch.db"
+    # Where uploaded profile photos are stored (a persistent volume in production).
+    upload_dir: str = "data/uploads"
 
     @field_validator("reply_mode", "phoenix_collector_endpoint", "site_password", mode="before")
     @classmethod

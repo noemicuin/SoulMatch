@@ -7,3 +7,4 @@ __pycache__/
 data/*.db
 promptfoo/last_run.json
 .DS_Store
+data/uploads/

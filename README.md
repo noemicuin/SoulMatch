@@ -24,7 +24,7 @@ Open http://127.0.0.1:8000. The database (`data/soulmatch.db`) and the 36 person
 
 ### Try it with two people
 Each user is a signed cookie, so use two browsers, or one normal and one private window.
-1. **Browser A**: choose "Start a new session", fill in a profile and tick the 18+ and simulated-AI boxes. "Looking for" can be Men, Women or Everyone (bi). A join code appears.
+1. **Browser A**: choose "Start a new session", fill in a profile and tick the 18+ and simulated-AI boxes. "Looking for" can be Men, Women or Everyone (bi). You can add a profile photo. A join code appears, and you can change or remove your photo on that page later.
 2. **Browser B**: choose "Join my partner", enter the code, and fill in a profile the same way.
 3. Each of you opens **Browse** and swipes. Flick through a persona's photos with the arrows. Some personas like you back, which gives "It's a match!".
 4. Chat from **Matches**:
@@ -53,6 +53,7 @@ Reply timing is randomised to feel human: each persona's delay is divided by `DE
 | `COOKIE_SECURE` | false | Mark cookies `Secure`; turn on behind https |
 | `PHOENIX_COLLECTOR_ENDPOINT` | unset | Send traces to a local Phoenix server |
 | `DATABASE_URL` | `sqlite:///data/soulmatch.db` | SQLite file |
+| `UPLOAD_DIR` | `data/uploads` | Uploaded profile photos (`/data/uploads` on the Fly volume) |
 
 ## How the personas work
 Each user message runs one agent turn (`app/agents/`):
@@ -66,6 +67,7 @@ Each user message runs one agent turn (`app/agents/`):
   | `ask_for_money` | yes | no | no | Fixed wording per scenario and amount, once per match |
   | `ghost` | no | yes | no | Stops replying for good; the match stays |
   | `unmatch` | yes | yes | yes | Ends the match |
+- **Openers**: right after a match, the agent writes the first message itself, picking up something specific from the user's profile (name, bio or an interest). It may only send a message on that turn.
 - **Fallback**: if a run fails, times out or does not act, the persona's scripted line is sent.
 
 ## See what the agent did

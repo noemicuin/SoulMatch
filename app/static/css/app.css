@@ -213,3 +213,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .mode-toggle label { display: block; text-align: center; padding: .55rem .8rem; border-radius: 999px; cursor: pointer; color: var(--muted); transition: background .15s, color .15s; }
 .mode-toggle input:checked + label { background: var(--accent); color: #fff; }
 .mode-toggle input:focus-visible + label { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.small { font-size: .8rem; }
+.photo-row { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; }
+.photo-row .avatar { margin: 0; flex-shrink: 0; }
+.chat-form .btn { white-space: nowrap; }

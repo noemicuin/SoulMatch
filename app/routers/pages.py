@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session as DBSession
@@ -15,7 +15,7 @@ from sqlmodel import Session as DBSession
 from sqlmodel import select
 from app.models import Match, Message, Session, User
 from app.serializers import serialize_bot, serialize_match
-from app.services import bot_chat, matchmaking
+from app.services import bot_chat, matchmaking, uploads
 from app.services import session as session_service
 from app.services.auth import COOKIE_NAME, current_user, get_db, issue_cookie, read_user_id
 from app.services.profile import ProfileValidationError, validate_profile
@@ -77,6 +77,7 @@ async def onboarding_submit(
     interests: str = Form(""),
     confirm_18: Optional[str] = Form(None),
     confirm_ai: Optional[str] = Form(None),
+    photo: Optional[UploadFile] = File(None),
     db: DBSession = Depends(get_db),
 ):
     form = {
@@ -96,21 +97,35 @@ async def onboarding_submit(
         "display_name": display_name, "age": age, "gender": gender, "looking_for": looking_for,
         "bio": bio, "interests": [i.strip() for i in interests.split(",") if i.strip()],
     }
+    saved_photo: Optional[str] = None
     try:
         profile = validate_profile(raw)
+        if mode == "join" and not join_code.strip():
+            return fail("Enter the join code from your partner.")
+        data = await _read_upload(photo)
+        if data:
+            saved_photo = uploads.save_photo(data)
+            profile["avatar"] = saved_photo
         if mode == "join":
-            if not join_code.strip():
-                return fail("Enter the join code from your partner.")
             _, user = session_service.join_session(join_code, profile, db=db)
         else:
             _, user = session_service.create_session(profile, db=db)
-    except session_service.SessionError as exc:
-        return fail(str(exc))
-    except ProfileValidationError as exc:
+    except (session_service.SessionError, ProfileValidationError, uploads.UploadError) as exc:
+        uploads.delete_photo(saved_photo)  # nothing was created, so drop the file again
         return fail(str(exc))
     response = RedirectResponse("/welcome", status_code=303)
     issue_cookie(response, user.id)
     return response
+
+
+async def _read_upload(photo: Optional[UploadFile]) -> bytes:
+    """Bytes of an optional uploaded file, read with a size cap. Empty when nothing was chosen."""
+    if photo is None or not photo.filename:
+        return b""
+    data = await photo.read(uploads.MAX_BYTES + 1)
+    if len(data) > uploads.MAX_BYTES:
+        raise uploads.UploadError("The photo is too large. The limit is 8 MB.")
+    return data
 
 
 @router.get("/welcome", response_class=HTMLResponse)
@@ -118,10 +133,46 @@ def welcome_page(request: Request, user: User = Depends(page_user), db: DBSessio
     session = db.get(Session, user.session_id)
     join_error = request.query_params.get("error", "")
     return _render(
-        request, "welcome.html", user=user, join_code=session.join_code if session else "",
+        request, "welcome.html", user=user, me=serialize_bot(user),
+        join_code=session.join_code if session else "",
         status=session.status if session else "open",
-        can_leave=bool(session and session.status == "open"), join_error=join_error, nav=True,
+        can_leave=bool(session and session.status == "open"), join_error=join_error,
+        photo_error=request.query_params.get("photo_error", ""), nav=True,
     )
+
+
+@router.post("/welcome/photo")
+async def welcome_photo(
+    photo: Optional[UploadFile] = File(None),
+    user: User = Depends(page_user),
+    db: DBSession = Depends(get_db),
+):
+    """Upload or replace the signed-in user's profile photo."""
+    try:
+        data = await _read_upload(photo)
+        if not data:
+            raise uploads.UploadError("Choose a photo first.")
+        new_avatar = uploads.save_photo(data)
+    except uploads.UploadError as exc:
+        from urllib.parse import quote
+
+        return RedirectResponse(f"/welcome?photo_error={quote(str(exc))}", status_code=303)
+    old = user.avatar
+    user.avatar = new_avatar
+    db.add(user)
+    db.commit()
+    uploads.delete_photo(old)
+    return RedirectResponse("/welcome", status_code=303)
+
+
+@router.post("/welcome/photo/remove")
+def welcome_photo_remove(user: User = Depends(page_user), db: DBSession = Depends(get_db)):
+    old = user.avatar
+    user.avatar = None
+    db.add(user)
+    db.commit()
+    uploads.delete_photo(old)
+    return RedirectResponse("/welcome", status_code=303)
 
 
 @router.post("/welcome/join", response_class=HTMLResponse)

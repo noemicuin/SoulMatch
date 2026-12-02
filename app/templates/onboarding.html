@@ -5,7 +5,7 @@
   <h1>Find your match, together</h1>
   <p class="muted">Start a new session, or join the one your partner already started.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" action="/onboarding" class="stack">
+  <form method="post" action="/onboarding" class="stack" enctype="multipart/form-data">
     <fieldset class="mode-toggle" id="mode-toggle">
       <legend class="sr-only">How are you joining?</legend>
       <input type="radio" id="mode-create" name="mode" value="create" {% if form.mode != 'join' %}checked{% endif %}>
@@ -37,6 +37,10 @@
         <option value="female" {% if form.looking_for == 'female' %}selected{% endif %}>Women</option>
         <option value="everyone" {% if form.looking_for == 'everyone' %}selected{% endif %}>Everyone (bi)</option>
       </select>
+    </label>
+    <label>Profile photo (optional)
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+      <span class="muted small">JPEG, PNG or WEBP, up to 8 MB. Your partner sees it when you show up in their deck.</span>
     </label>
     <label>Bio
       <textarea name="bio" rows="3" maxlength="500">{{ form.bio or '' }}</textarea>

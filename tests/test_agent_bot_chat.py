@@ -53,7 +53,7 @@ def test_agent_message_is_stored_and_logged(db_session, monkeypatch):
     assert acts[1].delay_seconds == pytest.approx(10.0, abs=0.5)  # minus the time the run took
     assert [h.speaker for h in seen["input"].history] == ["you"]  # opener only, not the new message
     assert seen["input"].latest_user_message == "hello there?"
-    assert db_session.exec(select(AgentRun)).one().match_id == m.id
+    assert db_session.exec(select(AgentRun).order_by(AgentRun.id.desc())).first().match_id == m.id
 
 
 def test_agent_money_ask_sets_flag_and_moment(db_session, monkeypatch):
@@ -97,7 +97,7 @@ def test_agent_failure_falls_back_to_scripted(db_session, monkeypatch):
     fake_run(monkeypatch, None)
     acts = bot_chat.handle_user_message(m, "hi", db_session)
     assert acts[1].text == "k"  # scripted one_word_or_stock line
-    assert db_session.exec(select(AgentRun)).one().fallback_used
+    assert db_session.exec(select(AgentRun).order_by(AgentRun.id.desc())).first().fallback_used
 
 
 def test_reply_wait_is_randomised_and_capped(monkeypatch):
@@ -113,3 +113,64 @@ def test_reply_wait_is_randomised_and_capped(monkeypatch):
 
 def test_reply_wait_is_exact_without_jitter():
     assert bot_chat._reply_wait(30, 6, "x" * 50) == pytest.approx(5.0)
+
+
+def test_opener_is_written_by_the_agent_from_the_users_profile(db_session, monkeypatch):
+    m = make(db_session, "Catfish", {"reply_delay_seconds": 0})
+    seen = fake_run(monkeypatch, SendMessage(text="ok a fellow hiker, favourite trail?"))
+    acts = bot_chat.on_match(m, db_session)
+    assert [a.text for a in acts] == ["ok a fellow hiker, favourite trail?"]
+    assert seen["input"].is_opener is True and seen["input"].history == []
+
+
+def test_opener_falls_back_to_a_scripted_line(db_session, monkeypatch):
+    m = make(db_session, "Catfish", {"reply_delay_seconds": 0})
+    fake_run(monkeypatch, None)
+    assert [a.text for a in bot_chat.on_match(m, db_session)] == ["hey you"]  # script_bank opener
+
+
+def test_opener_only_allows_send_message():
+    from types import SimpleNamespace as NS
+
+    from app.agents import tools
+
+    captured = {}
+    real = tools.TurnContext
+
+    def spy(**kw):
+        captured.update(kw)
+        return real(**kw)
+
+    bot = NS(
+        id=1,
+        persona_id="p",
+        display_name="B",
+        age=30,
+        gender="male",
+        bio="",
+        interests=[],
+        personality="",
+        speaking_style="",
+        archetype="Catfish",
+        agentic_directive={},
+    )
+    ti = agent_runner.build_turn_input(
+        user=NS(display_name="U"),
+        history=[],
+        turn_count=0,
+        interest=50,
+        money_requested=False,
+        message="",
+        is_opener=True,
+    )
+    import app.agents.runner as r
+
+    orig = r.TurnContext
+    r.TurnContext = spy
+    try:
+        agent_runner.run_turn(
+            bot=bot, match=NS(id=1, session_id=1), user=NS(), turn_input=ti, money_requested=False
+        )
+    finally:
+        r.TurnContext = orig
+    assert captured["allowed_tools"] == ("send_message",)

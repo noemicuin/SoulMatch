@@ -228,6 +228,20 @@ def _agent_actions(
     return actions
 
 
+def _agent_opener(s: DBSession, row: Match, bot: User) -> Optional[str]:
+    """First message written by the persona agent, personalised to the user's profile.
+    None means the run failed and the caller uses a scripted opener."""
+    user = s.get(User, row.user_id)
+    turn_input = agent_runner.build_turn_input(
+        user=user, history=[], turn_count=0, interest=INITIAL_INTEREST, money_requested=False,
+        message="", is_opener=True)
+    result = agent_runner.run_turn(bot=bot, match=row, user=user, turn_input=turn_input,
+                                   money_requested=False)
+    s.add(result.row)
+    decision = result.decision
+    return decision.text if isinstance(decision, SendMessage) else None
+
+
 def on_match(match: Match, db: Optional[DBSession] = None) -> list[BotAction]:
     """Initialise Conversation_State on the Match and store the persona's opener."""
     with _db(db) as s:
@@ -242,7 +256,9 @@ def on_match(match: Match, db: Optional[DBSession] = None) -> list[BotAction]:
             s.add(row)
         actions: list[BotAction] = []
         if not _history(s, row.id):  # opener only once
-            text = reply_generator.generate_reply(bot, "opener", _state(row), [])
+            text = _agent_opener(s, row, bot) if get_settings().reply_mode == "agent" else None
+            if not text:
+                text = reply_generator.generate_reply(bot, "opener", _state(row), [])
             if text:
                 msg = Message(channel=BOT_CHANNEL, sender_id=bot.id, match_id=row.id,
                               session_id=row.session_id, text=text)

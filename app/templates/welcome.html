@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_avatar.html" import avatar_content %}
 {% block title %}Your session - SoulMatch{% endblock %}
 {% block content %}
 <section class="panel center">
@@ -7,6 +8,21 @@
   <p class="join-code" aria-label="Join code">{{ join_code }}</p>
   <p class="muted">Session status: {{ status }}</p>
   <a class="btn primary" href="/browse">Start swiping</a>
+</section>
+<section class="panel">
+  <h2>Your photo</h2>
+  <div class="photo-row">
+    <span class="avatar big">{{ avatar_content(me) }}</span>
+    <p class="muted">Your partner sees this when you show up in their deck.</p>
+  </div>
+  {% if photo_error %}<p class="error" role="alert">{{ photo_error }}</p>{% endif %}
+  <form method="post" action="/welcome/photo" enctype="multipart/form-data" class="chat-form">
+    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+    <button class="btn" type="submit">{{ "Change photo" if me.photos else "Upload photo" }}</button>
+  </form>
+  {% if me.photos %}
+  <form method="post" action="/welcome/photo/remove"><button class="btn" type="submit">Remove photo</button></form>
+  {% endif %}
 </section>
 {% if can_leave %}
 <section class="panel">

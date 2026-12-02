@@ -19,9 +19,15 @@ def list_photos(avatar: Optional[str]) -> list[str]:
     """Photo paths (relative to /static) for a bot. ``avatar`` is the first photo, for example
     ``avatars/julian/1.jpg``, and its folder holds the rest, in numeric order. The folder is named
     after the public display name, never the persona id, because the path is sent to browsers.
-    An avatar that is not a file path (such as an emoji) has no photos."""
+    An avatar that is not a file path (such as an emoji) has no photos. A real user's uploaded
+    photo (``uploads/<name>.jpg``) is a single photo."""
     if not avatar or "/" not in avatar or Path(avatar).suffix.lower() not in PHOTO_SUFFIXES:
         return []
+    from app.services import uploads
+
+    if avatar.startswith(uploads.UPLOAD_PREFIX):  # a real user's uploaded photo
+        stored = uploads.file_for(avatar)
+        return [avatar] if stored is not None and stored.is_file() else []
     folder = STATIC_DIR / Path(avatar).parent
     files = [f for f in folder.glob("*") if f.suffix.lower() in PHOTO_SUFFIXES] if folder.is_dir() else []
     files.sort(key=lambda f: (0, int(f.stem)) if f.stem.isdigit() else (1, 0))
