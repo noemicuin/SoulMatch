@@ -38,7 +38,7 @@ def test_post_without_cookie_is_401_and_healthz_stays_open(client):
 
 def test_websocket_is_refused_without_cookie(client):
     with pytest.raises(WebSocketDisconnect) as exc:
-        with client.websocket_connect("/ws/partner"):
+        with client.websocket_connect("/ws/couple-chat/1"):
             pass
     assert exc.value.code == 4401
 

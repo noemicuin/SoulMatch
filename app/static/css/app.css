@@ -1,3 +1,5 @@
+/* Elements with the hidden attribute stay hidden even when a rule below sets display. */
+[hidden] { display: none !important; }
 :root {
   --bg: #14062b;
   --bg-2: #1e0a3f;
@@ -200,3 +202,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .chat-form { display: flex; gap: .5rem; }
 .chat-form input { flex: 1; }
 .share-form { margin-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+
+.msg.shared-excerpt .bubble { font-style: italic; border-left: 3px solid var(--cyan); }
+#share-status a { color: var(--cyan); }

@@ -34,15 +34,16 @@ def test_all_routes_mounted_without_conflicts(client):
     paths = {p for _, p in http}
     for p in ["/sessions", "/sessions/join", "/profile", "/feed", "/swipes", "/matches",
               "/matches/{match_id}/messages", "/", "/onboarding", "/welcome", "/browse",
-              "/browse/swipe", "/my-matches", "/chat/{match_id}", "/partner",
-              "/partner/history", "/partner/share-excerpt"]:
+              "/browse/swipe", "/my-matches", "/chat/{match_id}", "/couple/share-excerpt"]:
         assert p in paths, p
     ws = {r.path for r in routes if isinstance(r, WebSocketRoute)}
-    assert {"/ws/partner", "/ws/bot-chat/{match_id}"} <= ws
+    assert {"/ws/couple-chat/{match_id}", "/ws/bot-chat/{match_id}"} <= ws
+    # The old partner chat is gone.
+    assert "/partner" not in paths and "/ws/partner" not in ws
 
 
 def test_pages_respond_and_nav_links(client):
-    for path in ["/", "/browse", "/my-matches", "/partner", "/welcome"]:
+    for path in ["/", "/browse", "/my-matches", "/welcome"]:
         assert client.get(path).status_code in (200, 303), path
     assert client.get("/onboarding").status_code == 200
 
@@ -51,13 +52,14 @@ def test_pages_respond_and_nav_links(client):
         "bio": "hi", "interests": ["hiking", "film"], "avatar": "🙂",
     })
     assert r.status_code == 201, r.text
-    for path in ["/", "/welcome", "/browse", "/my-matches", "/partner"]:
+    for path in ["/", "/welcome", "/browse", "/my-matches"]:
         resp = client.get(path)
         assert resp.status_code in (200, 303), (path, resp.status_code)
     page = client.get("/browse")
     assert page.status_code == 200
-    for href in ['href="/browse"', 'href="/my-matches"', 'href="/partner"', 'href="/welcome"']:
+    for href in ['href="/browse"', 'href="/my-matches"', 'href="/welcome"']:
         assert href in page.text
+    assert 'href="/partner"' not in page.text
 
 
 def test_missing_router_is_hard_error(monkeypatch):

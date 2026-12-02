@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 
 COUPLE_CHANNEL = "couple"
 MAX_MESSAGE_CHARS = 500
+# A passed partner comes back into the deck after this many other swipes.
+PARTNER_REAPPEAR_AFTER = 3
 
 
 class CoupleMatchError(ValueError):
@@ -95,20 +97,19 @@ def record_swipe(
     A like stays "liked" unless the partner already liked, in which case both
     rows flip to "matched" (mutual) and a "You matched!" Moment is stored on
     each side so both chats open with it.
+    A pass is never final: the partner returns to the deck (see ``partner_in_deck``)
+    and the user can swipe again, which updates the same row.
     """
     with _db(db) as s:
         validate_partner_target(user, partner)
         mine = match_row(s, user.id, partner.id)
-        if mine is not None:
+        if mine is not None and mine.status != "passed":
             raise CoupleMatchError("You have already swiped on this profile.")
         now = datetime.now(timezone.utc)
-        mine = Match(
-            session_id=user.session_id,
-            user_id=user.id,
-            bot_id=partner.id,
-            status="passed" if direction == "pass" else "liked",
-            swiped_at=now,
-        )
+        if mine is None:
+            mine = Match(session_id=user.session_id, user_id=user.id, bot_id=partner.id)
+        mine.status = "passed" if direction == "pass" else "liked"
+        mine.swiped_at = now
         s.add(mine)
         s.commit()
         s.refresh(mine)
@@ -134,6 +135,28 @@ def record_swipe(
         return mine, True
 
 
+def partner_in_deck(db: DBSession, user: User, partner: User, bots_left: int) -> Optional[str]:
+    """Whether the partner belongs in ``user``'s deck: "new" (never swiped), "again" (passed,
+    and back after PARTNER_REAPPEAR_AFTER other swipes or when no bots are left), or None
+    (liked and waiting, matched, or passed too recently)."""
+    row = match_row(db, user.id, partner.id)
+    if row is None:
+        return "new"
+    if row.status != "passed":
+        return None
+    if bots_left == 0:
+        return "again"
+    passed_at = row.swiped_at if row.swiped_at.tzinfo else row.swiped_at.replace(tzinfo=timezone.utc)
+    since = 0
+    for swiped_at in db.exec(
+        select(Match.swiped_at).where(Match.user_id == user.id, Match.bot_id != partner.id)
+    ).all():
+        when = swiped_at if swiped_at.tzinfo else swiped_at.replace(tzinfo=timezone.utc)
+        if when > passed_at:
+            since += 1
+    return "again" if since >= PARTNER_REAPPEAR_AFTER else None
+
+
 def _matched_moment(s: DBSession, match: Match, owner: User, other: User) -> None:
     s.add(
         Message(
@@ -148,7 +171,8 @@ def _matched_moment(s: DBSession, match: Match, owner: User, other: User) -> Non
 
 
 def couple_rows(db: DBSession, match: Match) -> list[Message]:
-    """Both directions' couple-channel and event messages, oldest first."""
+    """Both directions' couple messages, plus this side's own event messages (each
+    side has its own "It's a match!" notice), oldest first."""
     ids = [match.id]
     sibling = sibling_row(db, match)
     if sibling is not None:
@@ -158,9 +182,9 @@ def couple_rows(db: DBSession, match: Match) -> list[Message]:
         db.exec(
             select(Message)
             .where(
-                Message.match_id.in_(ids),
-                Message.channel.in_([COUPLE_CHANNEL, "event"]),
                 Message.created_at <= now,
+                (Message.match_id.in_(ids) & (Message.channel == COUPLE_CHANNEL))
+                | ((Message.match_id == match.id) & (Message.channel == "event")),
             )
             .order_by(Message.created_at, Message.id)
         ).all()
@@ -184,6 +208,7 @@ def serialize_couple_message(m: Message, viewer_id: int) -> dict:
         "text": m.text,
         "created_at": m.created_at.isoformat(),
         "status": None,
+        "is_shared_excerpt": bool(m.is_shared_excerpt),
     }
 
 
@@ -199,7 +224,7 @@ def clean_text(text: object) -> str:
 
 
 def store_message(
-    db: DBSession, user: User, match: Match, text: str
+    db: DBSession, user: User, match: Match, text: str, is_shared_excerpt: bool = False
 ) -> Message:
     """Store a couple message on the sender's Match row."""
     msg = Message(
@@ -208,8 +233,28 @@ def store_message(
         match_id=match.id,
         session_id=user.session_id,
         text=text,
+        is_shared_excerpt=is_shared_excerpt,
     )
     db.add(msg)
     db.commit()
     db.refresh(msg)
     return msg
+
+
+def share_excerpt(db: DBSession, user: User, source_match_id: int, text: object) -> tuple[Message, Match]:
+    """Post an excerpt of one of the user's bot chats into their chat with their partner.
+
+    Needs a mutual match with the partner. Returns (the stored message, the user's partner Match).
+    """
+    source = db.get(Match, source_match_id)
+    if source is None or source.user_id != user.id or partner_target(db, source) is not None:
+        raise CoupleMatchError("That chat does not belong to you.")
+    excerpt = clean_text(text)
+    partner = partner_of(db, user)
+    mine = match_row(db, user.id, partner.id) if partner is not None else None
+    if mine is None or mine.status != "matched":
+        raise CoupleMatchError("Match with your partner in Browse first, then you can share excerpts with them.")
+    bot = db.get(User, source.bot_id)
+    name = bot.display_name if bot is not None else "a match"
+    msg = store_message(db, user, mine, f"From my chat with {name}: \u201c{excerpt}\u201d", is_shared_excerpt=True)
+    return msg, mine

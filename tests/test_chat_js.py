@@ -11,10 +11,15 @@ def test_chat_template_includes_script():
 def test_chat_js_safe_and_wired():
     js = (ROOT / "app/static/js/chat.js").read_text()
     assert "innerHTML" not in js and "insertAdjacentHTML" not in js
-    for needle in ("/ws/bot-chat/", "/partner/share-excerpt", "/matches/"):
+    for needle in ("/ws/bot-chat/", "/couple/share-excerpt", "/matches/"):
         assert needle in js
 
 
 def test_chat_js_sends_the_browser_timezone():
     js = (ROOT / "app/static/js/chat.js").read_text()
     assert "resolvedOptions().timeZone" in js and "tz: tz" in js
+
+
+def test_hidden_attribute_wins_over_display_rules():
+    css = (ROOT / "app/static/css/app.css").read_text()
+    assert "[hidden] { display: none !important; }" in css

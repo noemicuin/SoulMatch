@@ -196,14 +196,23 @@
     ev.preventDefault();
     var text = shareText.value.trim();
     if (!text) { shareMsg("Nothing to share."); return; }
-    fetch("/partner/share-excerpt", {
+    fetch("/couple/share-excerpt", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ match_id: matchId, text: text })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (b) {
-        if (r.ok) { shareMsg("Shared with your partner."); shareText.value = ""; }
+        if (r.ok) {
+          shareText.value = "";
+          shareForm.hidden = true;
+          shareMsg("Shared in your chat with your partner.");
+          var a = document.createElement("a");
+          a.href = "/chat/" + b.partner_match_id;
+          a.textContent = " Open it";
+          shareStatus.appendChild(a);
+          shareStatus.hidden = false;
+        }
         else shareMsg(typeof b.detail === "string" ? b.detail : "Could not share.");
       });
     }).catch(function () { shareMsg("Could not share."); });

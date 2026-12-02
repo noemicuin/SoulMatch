@@ -1,5 +1,6 @@
 /* Couple match chat: live two-way conversation with the real partner.
- * No agent, no delay, no share-excerpt; typing indicator relayed over the ws. */
+ * No agent, no delay; typing indicator relayed over the ws. Excerpts shared from
+ * bot chats arrive here as messages marked is_shared_excerpt. */
 (function () {
   var root = document.getElementById("chat");
   if (!root) return;
@@ -23,10 +24,10 @@
     if (m) seen[m[1]] = li;
   });
 
-  function addMessage(from, text, id) {
+  function addMessage(from, text, id, shared) {
     if (id != null && seen[id]) return seen[id];
     var li = document.createElement("li");
-    li.className = "msg " + from;
+    li.className = "msg " + from + (shared ? " shared-excerpt" : "");
     li.dataset.from = from;
     if (id != null) { li.id = "msg-" + id; seen[id] = li; }
     else { li.dataset.pending = "true"; li.dataset.text = text; }
@@ -56,7 +57,7 @@
       .then(function (d) {
         d.messages.forEach(function (m) {
           if (m.from === "event") addMoment(m.text, m.moment_type, m.id);
-          else addMessage(m.from, m.text, m.id);
+          else addMessage(m.from, m.text, m.id, m.is_shared_excerpt);
         });
       })
       .catch(function () {});
@@ -83,9 +84,9 @@
               return;
             }
           }
-          addMessage("user", d.text, d.id);
+          addMessage("user", d.text, d.id, d.is_shared_excerpt);
         } else {
-          addMessage("partner", d.text, d.id);
+          addMessage("partner", d.text, d.id, d.is_shared_excerpt);
         }
         break;
       case "error":

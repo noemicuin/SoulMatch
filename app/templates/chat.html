@@ -16,7 +16,7 @@
     {% if m.from == "event" %}
     <li class="moment" id="msg-{{ m.id }}" data-moment-type="{{ m.moment_type }}">{{ m.text }}</li>
     {% else %}
-    <li class="msg {{ m.from }}" id="msg-{{ m.id }}" data-from="{{ m.from }}">
+    <li class="msg {{ m.from }}{% if m.is_shared_excerpt %} shared-excerpt{% endif %}" id="msg-{{ m.id }}" data-from="{{ m.from }}">
       <span class="bubble">{{ m.text }}</span>
     </li>
     {% endif %}
@@ -58,7 +58,7 @@
   </ol>
   <div class="typing" id="typing-indicator" hidden>{{ bot.display_name }} is typing...</div>
   <p class="error" id="chat-error" hidden></p>
-  <p class="muted" id="chat-closed" {% if not closed %}hidden{% endif %}>This match has ended. You can still share excerpts with your partner.</p>
+  <p class="muted" id="chat-closed" {% if not closed %}hidden{% endif %}>This match has ended. You can still share excerpts with your partner once you two have matched.</p>
   <form class="chat-form" id="chat-form" autocomplete="off" {% if closed %}hidden{% endif %}>
     <input type="text" id="chat-input" name="text" maxlength="500" placeholder="Say something..." required>
     <button class="btn primary" id="chat-send" type="submit">Send</button>
@@ -69,8 +69,8 @@
     </label>
     <button class="btn" id="share-send" type="submit">Share excerpt</button>
     <button class="btn" id="share-cancel" type="button">Cancel</button>
-    <p class="muted" id="share-status" hidden></p>
   </form>
+  <p class="muted" id="share-status" role="status" hidden></p>
 </section>
 <script src="/static/js/chat.js" defer></script>
 <script src="/static/js/photos.js" defer></script>

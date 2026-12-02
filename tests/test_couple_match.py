@@ -71,7 +71,8 @@ def test_like_requires_both_sides(db_session):
     assert a_row.status == "matched" and a_row.matched_at is not None
     assert b_row.status == "matched"
     # Both chats open with the "It's a match!" moment.
-    assert len(couple.couple_rows(db_session, a_row)) == 2  # one moment per side
+    # Each side sees only its own "It's a match!" notice.
+    assert len(couple.couple_rows(db_session, a_row)) == 1
     texts = [m.text for m in couple.couple_rows(db_session, b_row)]
     assert any("It's a match" in t for t in texts)
 
@@ -140,3 +141,64 @@ def test_couple_text_validation(db_session):
     with pytest.raises(CoupleMatchError):
         couple.clean_text("x" * 501)
     assert couple.clean_text("  hello  ") == "hello"
+
+
+def _bots(db, n):
+    return [_bot(db, f"bot{i}") for i in range(n)]
+
+
+def test_passed_partner_comes_back_after_a_few_swipes(db_session, monkeypatch):
+    monkeypatch.setattr(matchmaking.bot_chat, "on_match", lambda match, **kw: [])
+    _, a, b = _setup_couple(db_session)
+    bots = _bots(db_session, couple.PARTNER_REAPPEAR_AFTER + 2)
+    matchmaking.swipe(a, b, "pass", db=db_session)
+    assert b.id not in [u.id for u in matchmaking.get_feed(a, 100, db=db_session)]
+    for bot in bots[: couple.PARTNER_REAPPEAR_AFTER]:
+        matchmaking.swipe(a, bot, "pass", db=db_session)
+    feed = matchmaking.get_feed(a, 100, db=db_session)
+    assert feed[0].id == b.id  # back at the top of the deck
+
+
+def test_passed_partner_shows_when_no_one_else_is_left(db_session):
+    _, a, b = _setup_couple(db_session)
+    matchmaking.swipe(a, b, "pass", db=db_session)
+    assert [u.id for u in matchmaking.get_feed(a, 100, db=db_session)] == [b.id]
+
+
+def test_like_after_pass_still_matches(db_session):
+    _, a, b = _setup_couple(db_session)
+    matchmaking.swipe(a, b, "pass", db=db_session)
+    matchmaking.swipe(a, b, "pass", db=db_session)  # passing again is allowed
+    assert matchmaking.swipe(b, a, "like", db=db_session).matched is False
+    assert matchmaking.swipe(a, b, "like", db=db_session).matched is True
+    assert couple.match_row(db_session, a.id, b.id).status == "matched"
+
+
+def test_share_excerpt_needs_a_couple_match_and_lands_in_that_chat(db_session):
+    _, a, b = _setup_couple(db_session)
+    bot = _bot(db_session, "Kyle")
+    bot_match = Match(session_id=a.session_id, user_id=a.id, bot_id=bot.id, status="matched")
+    db_session.add(bot_match)
+    db_session.commit()
+    with pytest.raises(CoupleMatchError, match="Match with your partner"):
+        couple.share_excerpt(db_session, a, bot_match.id, "hey you")
+    matchmaking.swipe(a, b, "like", db=db_session)
+    matchmaking.swipe(b, a, "like", db=db_session)
+    msg, mine = couple.share_excerpt(db_session, a, bot_match.id, "hey you")
+    assert msg.is_shared_excerpt and "Kyle" in msg.text and "hey you" in msg.text
+    # Ben sees it in his own view of the couple chat.
+    ben_row = couple.match_row(db_session, b.id, a.id)
+    seen = [couple.serialize_couple_message(m, b.id) for m in couple.couple_rows(db_session, ben_row)]
+    shared = [m for m in seen if m.get("is_shared_excerpt")]
+    assert len(shared) == 1 and shared[0]["from"] == "partner"
+
+
+def test_cannot_share_someone_elses_chat_or_the_couple_chat(db_session):
+    _, a, b = _setup_couple(db_session)
+    matchmaking.swipe(a, b, "like", db=db_session)
+    matchmaking.swipe(b, a, "like", db=db_session)
+    ben_row = couple.match_row(db_session, b.id, a.id)
+    with pytest.raises(CoupleMatchError):
+        couple.share_excerpt(db_session, a, ben_row.id, "x")  # not Ana's
+    with pytest.raises(CoupleMatchError):
+        couple.share_excerpt(db_session, a, couple.match_row(db_session, a.id, b.id).id, "x")

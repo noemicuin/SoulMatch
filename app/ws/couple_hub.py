@@ -1,6 +1,4 @@
-"""In-memory connection hub for the couple (partner-match) chat, keyed by user ID.
-
-Separate from the partner-chat hub so payloads never leak between the two pages."""
+"""In-memory connection hub for the couple (partner-match) chat, keyed by user ID."""
 from typing import Any
 
 from fastapi import WebSocket

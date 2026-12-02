@@ -34,7 +34,8 @@ Each user is a signed cookie, so use two browsers, or one normal and one private
    - Any of them may unmatch you if you are rude. The chat stays readable, the form is hidden, and the match is tagged "Unmatched you".
 5. Ask to meet up or video call. The persona reschedules, deflects or goes quiet, and never agrees.
 6. Replies fit the time of day and the day of the week where you are: the browser sends its timezone, so a persona may be at work in the afternoon, winding down late at night, or asking how your week is going.
-7. Open **Partner chat** to talk to your partner, and use **Share** on a message to send an excerpt there.
+7. Your partner is in your deck too, like any other profile. Like each other to match and get your own chat. If you pass on them, they come back after a few more swipes. A like on them stays hidden until they like you back.
+8. Use **Share** on a message in a persona chat to post that excerpt into your chat with your partner. You need to have matched with them first.
 
 Reply timing is randomised to feel human: each persona's delay is divided by `DEFAULT_SPEED_MULTIPLIER` (6 by default), then varied, sometimes stretched as if they got distracted, plus typing time for longer messages, capped at 25 seconds. Set `REPLY_JITTER=false` for exact delays.
 
@@ -129,7 +130,7 @@ pytest uses a temporary database per test and a 20 second timeout per test. The 
 app/
   main.py, config.py, models.py   app setup, settings, database models (incl. agent_run)
   agents/                         persona agent: prompts, characters, schemas, tools, guardrails, clock, runner, tracing
-  routers/                        pages, REST, password gate, bot chat WebSocket, partner chat
+  routers/                        pages, REST, password gate, bot chat and couple chat WebSockets
   services/                       sessions, matchmaking, bot chat, scripted fallback, seeding, recovery, gate
   ws/                             WebSocket hubs
   templates/, static/             Jinja2 pages, CSS, JS, persona photos

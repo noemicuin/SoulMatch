@@ -11,7 +11,7 @@ from app.config import get_settings
 BASE_DIR = Path(__file__).resolve().parent
 PERSONAS_PATH = BASE_DIR.parent / "data" / "personas.json"
 
-ROUTER_MODULES = ["gate", "session", "profile", "feed", "matches", "pages", "partner", "bot_chat_ws", "couple_chat"]
+ROUTER_MODULES = ["gate", "session", "profile", "feed", "matches", "pages", "bot_chat_ws", "couple_chat"]
 
 # Jinja2Templates uses autoescape for HTML templates by default; keep it explicit.
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))

@@ -42,7 +42,8 @@ def get_feed(user: User, limit: int, db: Optional[DBSession] = None) -> list[Use
     existing Match, in a stable shuffle seeded from user ID and Session ID.
 
     Once the partner has joined, their real profile is shuffled into the deck too
-    (regardless of the gender filter), until the user has swiped on them."""
+    (regardless of the gender filter). Passing on the partner is never final: they
+    come back to the top of the deck after a few more swipes."""
     if limit <= 0:
         return []
     with _db(db) as s:
@@ -64,9 +65,15 @@ def get_feed(user: User, limit: int, db: Optional[DBSession] = None) -> list[Use
         from app.services import couple as couple_service
 
         partner = couple_service.partner_of(s, user)
-        if partner is not None and partner.id not in swiped_ids:
+        partner_state = (
+            couple_service.partner_in_deck(s, user, partner, bots_left=len(candidates))
+            if partner is not None else None
+        )
+        if partner_state == "new":
             candidates.append(partner)
     random.Random(f"{user.id}:{user.session_id}").shuffle(candidates)
+    if partner_state == "again":
+        candidates.insert(0, partner)
     return candidates[:limit]
 
 

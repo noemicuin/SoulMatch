@@ -10,8 +10,9 @@ What works:
 - **Bot chat:** runs over a WebSocket (`/ws/bot-chat/{match_id}`), and a persona agent answers each user message (see below).
   - Scripted lines are used when there is no key or a run fails.
   - Replies are delayed, with randomised timing. Overdue replies are recovered on startup and when history loads.
-- **Partner chat:** runs over a WebSocket (`/ws/partner`), with history and sharing of a bot-chat excerpt.
-- **Pages:** onboarding, welcome/join code, browse (with photo carousel), match screen, matches list, chat and partner chat.
+- **Partner as a match:** your partner appears in your deck like any profile. A mutual like opens a couple chat (`/ws/couple-chat/{match_id}`). Passing on them is never final: they come back after 3 more swipes, or straight away when no one else is left. The separate partner chat tab is removed.
+- **Sharing:** "Share" on a persona chat message posts it into the couple chat, labelled with the persona's name. It needs a mutual match with the partner first.
+- **Pages:** onboarding, welcome/join code, browse (with photo carousel), match screen, matches list, persona chat and couple chat.
 
 ## Dev B: persona agent (done, needs review)
 Built with the OpenAI Agents SDK in `app/agents/` (schemas, tools, prompts, characters, guardrails, clock, runner, tracing).
@@ -54,4 +55,4 @@ All 36 personas have AI-generated photos (91 images, OpenAI `gpt-image-2`, about
 - `Message` has no `scheduled_at` / `delivered_at` / `read_status` columns. A reply's due time is stored in `created_at`.
 - A Moment received live over the WebSocket has no id, so it can show twice if history reloads after a reconnect.
 - Removed personas are not deleted from the database when the persona file changes. The seeder only upserts.
-- The chat and partner chat JavaScript has only been tested by scripts, not clicked through in a browser.
+- The partner deck, couple match and sharing were checked in headless Chrome with two users. The rest of the UI has not been clicked through by a person.

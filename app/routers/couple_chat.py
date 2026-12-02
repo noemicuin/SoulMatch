@@ -6,12 +6,13 @@ indicator when the partner is typing.
 """
 from typing import Any
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel
 from sqlmodel import Session as DBSession
 
 from app.models import Match, User, get_engine
 from app.services import couple as couple_service
-from app.services.auth import COOKIE_NAME, read_user_id
+from app.services.auth import COOKIE_NAME, current_user, get_db, read_user_id
 from app.ws.couple_hub import hub
 
 router = APIRouter()
@@ -92,3 +93,22 @@ async def couple_chat_ws(websocket: WebSocket, match_id: int) -> None:
         pass
     finally:
         hub.unregister(user_id, websocket)
+
+
+class ShareExcerpt(BaseModel):
+    match_id: int
+    text: str
+
+
+@router.post("/couple/share-excerpt")
+async def share_excerpt(
+    body: ShareExcerpt, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+) -> dict[str, Any]:
+    """Share an excerpt of a bot chat into the chat with the partner (needs a mutual match)."""
+    try:
+        msg, mine = couple_service.share_excerpt(db, user, body.match_id, body.text)
+    except couple_service.CoupleMatchError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await hub.send_to_user(user.id, _couple_payload(msg, user.id))
+    await hub.send_to_user(mine.bot_id, _couple_payload(msg, mine.bot_id))
+    return {"ok": True, "partner_match_id": mine.id, "message": couple_service.serialize_couple_message(msg, user.id)}

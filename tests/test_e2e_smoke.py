@@ -86,13 +86,15 @@ def test_mvp_flow(client):
                 break
         assert got and got["text"]
 
-    # Partner chat between A and B
+    # The partners can swipe on each other; liking both ways makes a couple match.
     client.cookies.clear()
-    with client.websocket_connect("/ws/partner", cookies=cb) as wsb:
-        with client.websocket_connect("/ws/partner", cookies=ca) as wsa:
-            wsa.send_json({"text": "hey partner"})
-            assert wsa.receive_json()["text"] == "hey partner"
-            assert wsb.receive_json()["text"] == "hey partner"
-
-    hist = client.get("/partner/history", cookies=cb).json()["messages"]
-    assert [m["text"] for m in hist] == ["hey partner"]
+    from app.models import User
+    with DB(get_engine()) as s:
+        alex = s.exec(select(User).where(User.kind == "real", User.display_name == "Alex")).one()
+        blake = s.exec(select(User).where(User.kind == "real", User.display_name == "Blake")).one()
+        alex_id, blake_id = alex.id, blake.id
+    b_feed = client.get("/feed", params={"limit": 50}, cookies=cb).json()["cards"]
+    assert alex_id in [c["id"] for c in b_feed]  # Blake sees Alex in the deck
+    client.post("/swipes", json={"bot_id": blake_id, "direction": "like"}, cookies=ca)  # may already be liked
+    r = client.post("/swipes", json={"bot_id": alex_id, "direction": "like"}, cookies=cb)
+    assert r.status_code == 200 and r.json()["matched"] is True
