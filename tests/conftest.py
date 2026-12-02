@@ -57,6 +57,12 @@ def _isolated_db(tmp_path, monkeypatch):
         raise RuntimeError("model calls are disabled in tests")
 
     monkeypatch.setattr(_runner, "_run_agent", _no_network)
+    from app.agents import vision as _vision
+
+    def _no_vision(*args, **kwargs):
+        raise RuntimeError("model calls are disabled in tests")
+
+    monkeypatch.setattr(_vision, "_call", _no_vision)
     monkeypatch.setenv("REPLY_MODE", "scripted")
     from app import config, models
 

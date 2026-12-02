@@ -56,12 +56,11 @@ def save_photo(data: bytes) -> str:
             if probe.format not in ALLOWED_FORMATS:
                 raise UploadError("Please upload a JPEG, PNG or WEBP photo.")
             probe.verify()
-        with Image.open(io.BytesIO(data)) as img:
-            img = ImageOps.exif_transpose(img)
-            img = img.convert("RGB")
-            img.thumbnail(MAX_SIZE)
+        with Image.open(io.BytesIO(data)) as source:
+            photo = ImageOps.exif_transpose(source).convert("RGB")
+            photo.thumbnail(MAX_SIZE)
             name = f"{uuid.uuid4().hex}.jpg"
-            img.save(upload_dir() / name, format="JPEG", quality=85, optimize=True)
+            photo.save(upload_dir() / name, format="JPEG", quality=85, optimize=True)
     except UploadError:
         raise
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError):
@@ -69,7 +68,32 @@ def save_photo(data: bytes) -> str:
     return UPLOAD_PREFIX + name
 
 
-def delete_photo(avatar: str | None) -> None:
+def caption_for(avatar: str | None) -> str:
+    """The stored description of an uploaded photo, or "" if there is none."""
+    path = file_for(avatar)
+    side = path.with_suffix(".txt") if path is not None else None
+    return side.read_text().strip() if side is not None and side.is_file() else ""
+
+
+def save_caption(avatar: str, caption: str | None) -> None:
+    path = file_for(avatar)
+    if path is not None and caption:
+        path.with_suffix(".txt").write_text(caption)
+
+
+def describe_and_store(avatar: str) -> None:
+    """Ask the model what the photo shows and keep it next to the photo (agent mode only)."""
+    from app.agents import vision
+
     path = file_for(avatar)
     if path is not None and path.is_file():
-        path.unlink()
+        save_caption(avatar, vision.describe_photo(path))
+
+
+def delete_photo(avatar: str | None) -> None:
+    path = file_for(avatar)
+    if path is None:
+        return
+    for p in (path, path.with_suffix(".txt")):
+        if p.is_file():
+            p.unlink()

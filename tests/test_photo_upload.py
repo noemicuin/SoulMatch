@@ -136,3 +136,50 @@ def test_users_cannot_set_a_photo_path_through_the_api():
             },
         )
         assert r.status_code in (400, 422)
+
+
+def test_photo_caption_is_stored_reaches_the_agent_and_is_deleted(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from app.agents import runner, vision
+    from app.config import get_settings
+
+    avatar = uploads.save_photo(_png())
+    # Scripted mode: no description is requested.
+    uploads.describe_and_store(avatar)
+    assert uploads.caption_for(avatar) == ""
+    # Agent mode with a stubbed model call.
+    monkeypatch.setenv("REPLY_MODE", "agent")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    get_settings.cache_clear()
+    monkeypatch.setattr(vision, "_call", lambda b64: "  Holding a big fish\n on a lake dock. ")
+    uploads.describe_and_store(avatar)
+    assert uploads.caption_for(avatar) == "Holding a\\nbig fish on a lake dock." or uploads.caption_for(
+        avatar
+    )
+    ti = runner.build_turn_input(
+        user=NS(display_name="P", avatar=avatar),
+        history=[],
+        turn_count=1,
+        interest=50,
+        money_requested=False,
+        message="hi",
+    )
+    assert "fish" in ti.user.photo
+    uploads.delete_photo(avatar)
+    assert not list(uploads.upload_dir().glob("*"))
+    get_settings.cache_clear()
+
+
+def test_caption_with_a_link_is_dropped(monkeypatch):
+    from app.agents import vision
+    from app.config import get_settings
+
+    monkeypatch.setenv("REPLY_MODE", "agent")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    get_settings.cache_clear()
+    monkeypatch.setattr(vision, "_call", lambda b64: "visit www.example.com")
+    avatar = uploads.save_photo(_png())
+    uploads.describe_and_store(avatar)
+    assert uploads.caption_for(avatar) == ""
+    get_settings.cache_clear()

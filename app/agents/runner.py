@@ -68,6 +68,12 @@ def _build_agent(bot: Any, settings: Settings, ctx: TurnContext) -> Agent[TurnCo
     )
 
 
+def _photo_caption(user: Any) -> str:
+    from app.services import uploads
+
+    return uploads.caption_for(getattr(user, "avatar", None))
+
+
 def build_turn_input(
     *,
     user: Any,
@@ -78,6 +84,7 @@ def build_turn_input(
     message: str,
     local_time: str = "",
     is_opener: bool = False,
+    style_hint: str = "",
 ) -> TurnInput:
     return TurnInput(
         turn_count=turn_count,
@@ -89,11 +96,13 @@ def build_turn_input(
             gender=getattr(user, "gender", "") or "",
             bio=getattr(user, "bio", "") or "",
             interests=list(getattr(user, "interests", None) or []),
+            photo=_photo_caption(user),
         ),
         history=history[-HISTORY_FOR_AGENT:],
         latest_user_message=message,
         local_time=local_time,
         is_opener=is_opener,
+        style_hint=style_hint,
     )
 
 

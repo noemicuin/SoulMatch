@@ -3,6 +3,7 @@
 Pages call the services directly. Pages that need a signed-in user redirect to
 the onboarding page when the signed cookie is missing or invalid.
 """
+import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -106,6 +107,7 @@ async def onboarding_submit(
         if data:
             saved_photo = uploads.save_photo(data)
             profile["avatar"] = saved_photo
+            await asyncio.to_thread(uploads.describe_and_store, saved_photo)
         if mode == "join":
             _, user = session_service.join_session(join_code, profile, db=db)
         else:
@@ -153,6 +155,7 @@ async def welcome_photo(
         if not data:
             raise uploads.UploadError("Choose a photo first.")
         new_avatar = uploads.save_photo(data)
+        await asyncio.to_thread(uploads.describe_and_store, new_avatar)
     except uploads.UploadError as exc:
         from urllib.parse import quote
 

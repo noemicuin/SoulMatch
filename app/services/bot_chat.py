@@ -21,6 +21,7 @@ from sqlmodel import select
 
 from app.agents import runner as agent_runner
 from app.agents.clock import describe_local_time
+from app.agents.variety import pick_style
 from app.agents.characters import build_character
 from app.agents.schemas import AskForMoney, Ghost, HistoryItem, SendMessage, Unmatch
 from app.config import get_settings
@@ -173,7 +174,8 @@ def _agent_actions(
         user=user, history=_agent_history(s, row, text), turn_count=row.turn_count or 0,
         interest=row.interest_level if row.interest_level is not None else INITIAL_INTEREST,
         money_requested=bool(row.money_requested), message=text,
-        local_time=describe_local_time(tz, now))
+        local_time=describe_local_time(tz, now),
+        style_hint=pick_style(build_character(bot).archetype))
     result = agent_runner.run_turn(bot=bot, match=row, user=user, turn_input=turn_input,
                                    money_requested=bool(row.money_requested),
                                    ghosted=bool(row.ghosted))

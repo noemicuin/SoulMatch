@@ -29,6 +29,7 @@ class UserSummary(_Strict):
     gender: str = ""
     bio: str = ""
     interests: list[str] = Field(default_factory=list)
+    photo: str = Field(default="", description="What their profile photo shows, if they uploaded one.")
 
 
 class TurnInput(_Strict):
@@ -42,6 +43,9 @@ class TurnInput(_Strict):
         default_factory=list, description="Oldest first, excludes the latest message."
     )
     latest_user_message: str
+    style_hint: str = Field(
+        default="", description="A loose nudge for the shape of this one reply. Empty means no nudge."
+    )
     is_opener: bool = Field(
         default=False, description="True when you just matched and are sending the first message."
     )

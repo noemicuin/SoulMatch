@@ -68,6 +68,8 @@ Each user message runs one agent turn (`app/agents/`):
   | `ghost` | no | yes | no | Stops replying for good; the match stays |
   | `unmatch` | yes | yes | yes | Ends the match |
 - **Openers**: right after a match, the agent writes the first message itself, picking up something specific from the user's profile (name, bio or an interest). It may only send a message on that turn.
+- **Variety**: each turn, code picks a random style nudge weighted by persona type (`app/agents/variety.py`): short or longer, a little story, teasing, a tangent, no question, two quick texts, or a comment on the user's profile or photo. Dry Texters stay mostly flat but sometimes ramble.
+- **Profile and photo awareness**: the agent gets the user's name, bio and interests. When a user uploads a photo, the model writes a one-line neutral description of it once (setting, activity, pets, never looks or ethnicity), stored next to the photo, so personas can comment on it. This sends the photo to OpenAI once, in agent mode only.
 - **Fallback**: if a run fails, times out or does not act, the persona's scripted line is sent.
 
 ## See what the agent did
