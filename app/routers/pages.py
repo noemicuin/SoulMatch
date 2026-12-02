@@ -58,8 +58,10 @@ def home(request: Request, db: DBSession = Depends(get_db)):
 
 
 @router.get("/onboarding", response_class=HTMLResponse)
-def onboarding_page(request: Request):
-    return _render(request, "onboarding.html", form={}, error=None, nav=False)
+def onboarding_page(request: Request, mode: str = "", code: str = ""):
+    """Optionally arrive pre-set to join mode with a code (the welcome-page recovery path)."""
+    form = {"mode": mode or "create", "join_code": code or ""}
+    return _render(request, "onboarding.html", form=form, error=None, nav=False)
 
 
 @router.post("/onboarding", response_class=HTMLResponse)
@@ -114,17 +116,59 @@ async def onboarding_submit(
 @router.get("/welcome", response_class=HTMLResponse)
 def welcome_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
     session = db.get(Session, user.session_id)
+    join_error = request.query_params.get("error", "")
     return _render(
         request, "welcome.html", user=user, join_code=session.join_code if session else "",
-        status=session.status if session else "open", nav=True,
+        status=session.status if session else "open",
+        can_leave=bool(session and session.status == "open"), join_error=join_error, nav=True,
     )
+
+
+@router.post("/welcome/join", response_class=HTMLResponse)
+async def welcome_join(
+    request: Request,
+    join_code: str = Form(""),
+    user: User = Depends(page_user),
+    db: DBSession = Depends(get_db),
+):
+    """Recovery: onboarded on your own, meant to join your partner's session.
+
+    Entering the partner's code moves this user (profile kept) into their
+    session, drops the empty session, and goes straight to browsing.
+    """
+    code = (join_code or "").strip().upper()
+    if not code:
+        return RedirectResponse(
+            "/welcome?error=Enter+the+join+code+your+partner+shared.", status_code=303
+        )
+    try:
+        session_service.transfer_user(user.id, code, db)
+    except session_service.SessionError as exc:
+        from urllib.parse import quote
+
+        return RedirectResponse(
+            "/welcome?error=" + quote(str(exc)), status_code=303
+        )
+    return RedirectResponse("/browse", status_code=303)
 
 
 # ---------------------------------------------------------------------- feed
 
 @router.get("/browse", response_class=HTMLResponse)
 def browse_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
-    return _render(request, "feed.html", card=_next_card(user, db), nav=True)
+    from app.services import couple as couple_service
+
+    pending = None
+    partner = couple_service.partner_of(db, user)
+    if partner is not None:
+        row = couple_service.match_row(db, user.id, partner.id)
+        if row is not None and row.status == "matched":
+            # Show "It's a match!" once, when the partner completed the mutual
+            # match while this user was away. The browser remembers the dismiss.
+            pending = {"match": serialize_match(row, partner), "partner": serialize_bot(partner)}
+    return _render(
+        request, "feed.html", card=_next_card(user, db), nav=True, pending_match=pending,
+    )
 
 
 @router.post("/browse/swipe", response_class=HTMLResponse)
@@ -136,16 +180,16 @@ def swipe_action(
     db: DBSession = Depends(get_db),
 ):
     """HTMX fragment: the match screen on a match, otherwise just the next card."""
-    bot = db.get(User, bot_id)
-    if bot is not None and bot.kind == "bot":
+    target = db.get(User, bot_id)
+    if target is not None and target.kind in ("bot", "real"):
         try:
-            result = matchmaking.swipe(user, bot, direction, db=db)
+            result = matchmaking.swipe(user, target, direction, db=db)
         except matchmaking.SwipeError:
             result = None  # repeat or invalid swipe: show the next card without comment
         if result is not None and result.matched and result.match is not None:
             return _render(
-                request, "_match_screen.html", match=serialize_match(result.match, bot),
-                bot=serialize_bot(bot),
+                request, "_match_screen.html", match=serialize_match(result.match, target),
+                bot=serialize_bot(target),
             )
     return _render(request, "_card.html", card=_next_card(user, db))
 
@@ -154,7 +198,12 @@ def swipe_action(
 
 @router.get("/my-matches", response_class=HTMLResponse)
 def matches_page(request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)):
-    items = [serialize_match(m, db.get(User, m.bot_id)) for m in matchmaking.get_matches(user, db=db, include_unmatched=True)]
+    items = []
+    for m in matchmaking.get_matches(user, db=db, include_unmatched=True):
+        target = db.get(User, m.bot_id)
+        item = serialize_match(m, target)
+        item["is_partner"] = target is not None and target.kind == "real"
+        items.append(item)
     return _render(request, "matches.html", matches=items, nav=True)
 
 # ---------------------------------------------------------------------- chat
@@ -188,16 +237,28 @@ def _chat_items(match: Match, db: DBSession) -> list[dict]:
 def chat_page(
     match_id: int, request: Request, user: User = Depends(page_user), db: DBSession = Depends(get_db)
 ):
+    from app.services import couple as couple_service
+
     match = db.get(Match, match_id)
     if match is None or match.status not in ("matched", "unmatched"):
         raise HTTPException(status_code=404, detail="Chat not found.")
     if match.user_id != user.id:
         raise HTTPException(status_code=403, detail="That chat does not belong to you.")
-    bot = db.get(User, match.bot_id)
+    target = db.get(User, match.bot_id)
+    if couple_service.partner_target(db, match) is not None:
+        items = [
+            couple_service.serialize_couple_message(m, user.id)
+            for m in couple_service.couple_rows(db, match)
+        ]
+        return _render(
+            request, "chat.html", match=serialize_match(match, target), bot=serialize_bot(target),
+            items=items, ghosted=False, closed=False, is_partner=True, nav=True,
+        )
+    bot = target
     items = _chat_items(match, db)
     # Closed once the "unmatched" Moment is due, so the form does not vanish before the last message.
     closed = any(i["moment_type"] == bot_chat.MOMENT_UNMATCHED for i in items)
     return _render(
         request, "chat.html", match=serialize_match(match, bot), bot=serialize_bot(bot),
-        items=items, ghosted=bool(match.ghosted), closed=closed, nav=True,
+        items=items, ghosted=bool(match.ghosted), closed=closed, is_partner=False, nav=True,
     )

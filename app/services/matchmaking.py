@@ -39,11 +39,16 @@ def _db(db: Optional[DBSession]) -> Iterator[DBSession]:
 
 def get_feed(user: User, limit: int, db: Optional[DBSession] = None) -> list[User]:
     """Bot users that fit `user` by gender in both directions, excluding Bots with an
-    existing Match, in a stable shuffle seeded from user ID and Session ID."""
+    existing Match, in a stable shuffle seeded from user ID and Session ID.
+
+    Once the partner has joined, their real profile is shuffled into the deck too
+    (regardless of the gender filter), until the user has swiped on them."""
     if limit <= 0:
         return []
     with _db(db) as s:
-        matched_bot_ids = select(Match.bot_id).where(Match.user_id == user.id)
+        swiped_ids = list(
+            s.exec(select(Match.bot_id).where(Match.user_id == user.id)).all()
+        )
         candidates = list(
             s.exec(
                 select(User)
@@ -51,22 +56,43 @@ def get_feed(user: User, limit: int, db: Optional[DBSession] = None) -> list[Use
                     User.kind == "bot",
                     User.gender == user.looking_for,
                     User.looking_for == user.gender,
-                    User.id.not_in(matched_bot_ids),
+                    User.id.not_in(swiped_ids),
                 )
                 .order_by(User.id)
             ).all()
         )
+        from app.services import couple as couple_service
+
+        partner = couple_service.partner_of(s, user)
+        if partner is not None and partner.id not in swiped_ids:
+            candidates.append(partner)
     random.Random(f"{user.id}:{user.session_id}").shuffle(candidates)
     return candidates[:limit]
 
 
-def swipe(user: User, bot: User, direction: str, db: Optional[DBSession] = None) -> SwipeResult:
-    """Record a swipe ("like" or "pass"). When a like creates a `matched` Match, this
-    calls `bot_chat.on_match(match)` in the same request. Repeat swipes are rejected."""
+def swipe(user: User, target: User, direction: str, db: Optional[DBSession] = None) -> SwipeResult:
+    """Record a swipe ("like" or "pass"). When a like creates a `matched` Match with a
+    Bot, this calls `bot_chat.on_match(match)` in the same request. A swipe on the
+    real partner goes through `couple.record_swipe` (mutual match) instead.
+    Repeat swipes are rejected."""
     if direction not in DIRECTIONS:
         raise SwipeError("Direction must be 'like' or 'pass'.")
-    if bot is None or bot.kind != "bot" or bot.id is None:
+    if target is None or target.id is None:
         raise SwipeError("Unknown profile.")
+    if target.kind == "real":
+        from app.services import couple as couple_service
+
+        try:
+            match, matched = couple_service.record_swipe(user, target, direction, db=db)
+        except couple_service.CoupleMatchError as exc:
+            raise SwipeError(str(exc))
+        if not matched and match.status == "liked":
+            # Pending the partner's like: no match screen, no bot opener.
+            return SwipeResult(matched=False, match=match)
+        return SwipeResult(matched=matched, match=match)
+    if target.kind != "bot":
+        raise SwipeError("Unknown profile.")
+    bot = target
     with _db(db) as s:
         existing = s.exec(
             select(Match).where(Match.user_id == user.id, Match.bot_id == bot.id)

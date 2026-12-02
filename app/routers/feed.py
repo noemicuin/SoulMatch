@@ -31,7 +31,15 @@ def post_swipe(
     if isinstance(bot_id, bool) or not isinstance(bot_id, int):
         raise HTTPException(status_code=422, detail="bot_id must be a whole number.")
     bot = db.get(User, bot_id)
-    if bot is None or bot.kind != "bot":
+    # Bots, or the real partner in the same session (the couple match).
+    partner_target = (
+        bot is not None
+        and bot.kind == "real"
+        and bot.id != user.id
+        and bot.session_id is not None
+        and bot.session_id == user.session_id
+    )
+    if bot is None or (bot.kind != "bot" and not partner_target):
         raise HTTPException(status_code=404, detail="Unknown profile.")
     try:
         result = matchmaking.swipe(user, bot, direction, db=db)

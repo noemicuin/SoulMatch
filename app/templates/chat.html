@@ -3,6 +3,34 @@
 {% from "_photos.html" import photo_carousel %}
 {% block title %}Chat with {{ bot.display_name }} - SoulMatch{% endblock %}
 {% block content %}
+{% if is_partner %}
+<section class="panel chat" id="chat" data-match-id="{{ match.id }}" data-couple="true" data-closed="false">
+  <header class="chat-head">
+    <span class="avatar small">{{ avatar_content(bot) }}</span>
+    <strong>{{ bot.display_name }}</strong>
+    <a class="btn" href="/my-matches">Back</a>
+  </header>
+  <p class="muted center">You matched with your partner. This is your "what if we'd met on an app" chat.</p>
+  <ol class="chat-messages" id="message-list" aria-live="polite">
+    {% for m in items %}
+    {% if m.from == "event" %}
+    <li class="moment" id="msg-{{ m.id }}" data-moment-type="{{ m.moment_type }}">{{ m.text }}</li>
+    {% else %}
+    <li class="msg {{ m.from }}" id="msg-{{ m.id }}" data-from="{{ m.from }}">
+      <span class="bubble">{{ m.text }}</span>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ol>
+  <div class="typing" id="typing-indicator" hidden>{{ bot.display_name }} is typing...</div>
+  <p class="error" id="chat-error" hidden></p>
+  <form class="chat-form" id="chat-form" autocomplete="off">
+    <input type="text" id="chat-input" name="text" maxlength="500" placeholder="Say something..." required>
+    <button class="btn primary" id="chat-send" type="submit">Send</button>
+  </form>
+</section>
+<script src="/static/js/couple_chat.js" defer></script>
+{% else %}
 <section class="panel chat" id="chat" data-match-id="{{ match.id }}" data-ghosted="{{ 'true' if ghosted else 'false' }}" data-closed="{{ 'true' if closed else 'false' }}">
   <header class="chat-head">
     <span class="avatar small">{{ avatar_content(bot) }}</span>
@@ -46,4 +74,5 @@
 </section>
 <script src="/static/js/chat.js" defer></script>
 <script src="/static/js/photos.js" defer></script>
+{% endif %}
 {% endblock %}

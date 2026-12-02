@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _bank():
-    return PersonaBank.model_validate(json.loads((ROOT / "data" / "personas.json").read_text()))
+    return PersonaBank.model_validate(json.loads((ROOT / "data" / "personas.json").read_text(encoding="utf-8")))
 
 
 def test_list_photos_orders_numerically_and_ignores_non_paths(tmp_path, monkeypatch):

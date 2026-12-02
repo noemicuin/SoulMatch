@@ -3,12 +3,13 @@ import secrets
 from contextlib import contextmanager
 from typing import Iterator, Optional
 
+from sqlalchemy import delete as sa_delete
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session as DBSession
 from sqlmodel import func, select
 
 from app.config import get_settings
-from app.models import Session, User, get_engine
+from app.models import Match, Message, Session, User, get_engine
 
 JOIN_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no ambiguous 0/O/1/I
 JOIN_CODE_LENGTH = 6
@@ -132,3 +133,60 @@ def join_session(join_code: str, profile: dict, db: Optional[DBSession] = None) 
         s.refresh(session)
         s.refresh(user)
         return session, user
+
+
+def transfer_user(user_id: int, join_code: str, db: Optional[DBSession] = None) -> tuple[Session, User]:
+    """Move an already-onboarded user (alone in an open session) into their partner's.
+
+    The recovery path for "onboarded without entering the partner's join code":
+    keeps the user and their profile, drops the empty session and any bot
+    matches made while waiting, and activates the partner's session.
+    """
+    with _db(db) as s:
+        user = s.get(User, user_id)
+        if user is None or user.kind != "real":
+            raise SessionError("Not signed in.")
+        if user.session_id is None:
+            raise SessionError("You are not in a session.")
+        old = s.get(Session, user.session_id)
+        if old is None:
+            raise SessionError("You are not in a session.")
+        count = s.exec(
+            select(func.count()).select_from(User)
+            .where(User.session_id == old.id, User.kind == "real")
+        ).one()
+        if count > 1 or old.status != "open":
+            raise SessionError(
+                "Your partner has already joined this session, so it cannot be left."
+            )
+        target = s.exec(
+            select(Session).where(Session.join_code == normalize_code(join_code))
+        ).first()
+        if target is None:
+            raise JoinCodeNotFound("No session matches that join code.")
+        if target.id == old.id:
+            raise SessionError(
+                "That is your own session's code. Share it with your partner instead."
+            )
+        target_count = s.exec(
+            select(func.count()).select_from(User)
+            .where(User.session_id == target.id, User.kind == "real")
+        ).one()
+        if target_count >= MAX_REAL_USERS:
+            raise SessionFull("That session already has two people.")
+
+        # Swipes made in the abandoned session go with it.
+        match_ids = select(Match.id).where(Match.user_id == user.id)
+        s.execute(sa_delete(Message).where(Message.match_id.in_(match_ids)))
+        s.execute(sa_delete(Match).where(Match.user_id == user.id))
+
+        user.session_id = target.id
+        user.role = "partner"
+        target.status = "active"
+        s.add(user)
+        s.add(target)
+        s.delete(old)
+        s.commit()
+        s.refresh(target)
+        s.refresh(user)
+        return target, user

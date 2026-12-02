@@ -8,4 +8,17 @@
   <p class="muted">Session status: {{ status }}</p>
   <a class="btn primary" href="/browse">Start swiping</a>
 </section>
+{% if can_leave %}
+<section class="panel">
+  <h2>Meant to join your partner?</h2>
+  <p class="muted">Onboarded on your own and forgot to enter their code? Enter your partner's
+  join code here: your empty session is closed and you join theirs instead.</p>
+  {% if join_error %}<p class="error" role="alert">{{ join_error }}</p>{% endif %}
+  <form method="post" action="/welcome/join" class="chat-form">
+    <input type="text" name="join_code" maxlength="12" placeholder="Partner's join code"
+           autocomplete="off" required>
+    <button class="btn" type="submit">Join their session</button>
+  </form>
+</section>
+{% endif %}
 {% endblock %}

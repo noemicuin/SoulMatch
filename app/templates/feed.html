@@ -1,8 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Discover - SoulMatch{% endblock %}
 {% block content %}
-<section id="card-area" class="panel">
+{% if pending_match %}
+<div id="pending-match" hidden>
+  {% with bot = pending_match.partner, match = pending_match.match %}
+  {% include "_match_screen.html" %}
+  {% endwith %}
+</div>
+{% endif %}
+<section id="card-area" class="panel" {% if pending_match %}hidden{% endif %}>
   {% include "_card.html" %}
 </section>
+{% if pending_match %}
+<button class="btn" id="reveal-deck" hidden>Back to swiping</button>
+<script>
+(function () {
+  var key = "seen_match_" + {{ pending_match.match.id }};
+  var wrap = document.getElementById("pending-match");
+  var deck = document.getElementById("card-area");
+  var back = document.getElementById("reveal-deck");
+  if (!localStorage.getItem(key)) {
+    wrap.hidden = false;
+    deck.hidden = true;
+    back.hidden = false;
+    back.addEventListener("click", function () {
+      localStorage.setItem(key, "1");
+      wrap.hidden = true;
+      deck.hidden = false;
+      back.hidden = true;
+    });
+    var send = wrap.querySelector("a.btn.primary");
+    if (send) send.addEventListener("click", function () {
+      localStorage.setItem(key, "1");
+    });
+    // "Keep swiping" inside the interstitial dismisses instead of reloading /browse.
+    var keep = wrap.querySelector('a.btn[href="/browse"]');
+    if (keep) keep.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      localStorage.setItem(key, "1");
+      wrap.hidden = true;
+      deck.hidden = false;
+      back.hidden = true;
+    });
+  }
+})();
+</script>
+{% endif %}
 <script src="/static/js/photos.js" defer></script>
 {% endblock %}

@@ -5,13 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>SoulMatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Jost:wght@400;500;600&display=swap">
   <style>
-    body { font-family: system-ui, sans-serif; background: #fff7f9; color: #2b2024; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }
-    form { background: #fff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,.08); width: min(90vw, 340px); display: flex; flex-direction: column; gap: .8rem; }
-    h1 { margin: 0; color: #e0436b; }
-    input, button { font: inherit; padding: .6rem; border-radius: 8px; border: 1px solid #ddd0d6; }
-    button { background: #e0436b; color: #fff; border-color: #e0436b; cursor: pointer; }
-    .error { color: #b3261e; margin: 0; }
+    body {
+      font-family: "Jost", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 100%, rgba(255, 46, 151, .22), transparent 70%),
+        linear-gradient(180deg, #1e0a3f 0%, #14062b 60%, #2d0a4a 100%);
+      color: #f2e9ff; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0;
+    }
+    form {
+      background: rgba(38, 16, 71, .85); padding: 2rem; border-radius: 16px;
+      border: 1px solid rgba(160, 142, 207, .28);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, .5), inset 0 0 30px rgba(123, 47, 247, .12);
+      width: min(90vw, 340px); display: flex; flex-direction: column; gap: .8rem;
+    }
+    h1 {
+      margin: 0; font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-style: italic;
+      background: linear-gradient(90deg, #00e5ff, #ff2e97 55%, #ff9e64);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 10px rgba(255, 46, 151, .55));
+    }
+    input, button { font: inherit; padding: .6rem; border-radius: 8px; border: 1px solid rgba(160, 142, 207, .28); }
+    input { background: rgba(10, 3, 22, .6); color: #f2e9ff; }
+    input:focus { outline: none; border-color: #00e5ff; box-shadow: 0 0 8px rgba(0, 229, 255, .45); }
+    button {
+      background: linear-gradient(90deg, #ff2e97, #7b2ff7); color: #fff; border-color: transparent;
+      cursor: pointer; letter-spacing: .05em;
+      box-shadow: 0 0 16px rgba(255, 46, 151, .5);
+    }
+    button:hover { box-shadow: 0 0 22px rgba(255, 46, 151, .75); }
+    .error { color: #ff8fc4; margin: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes glow { 0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 46, 151, .4)); } 50% { filter: drop-shadow(0 0 16px rgba(255, 46, 151, .8)); } }
+      h1 { animation: glow 3s ease-in-out infinite; }
+    }
   </style>
 </head>
 <body>

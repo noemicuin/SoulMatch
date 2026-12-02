@@ -11,6 +11,7 @@
       <a href="/chat/{{ m.id }}">
         <span class="avatar small">{{ avatar_content(m.bot) }}</span>
         <span>{{ m.bot.display_name }}, {{ m.bot.age }}</span>
+        {% if m.is_partner %}<span class="tag" data-status="partner">Your partner</span>{% endif %}
         {% if m.status == "unmatched" %}<span class="tag" data-status="unmatched">Unmatched you</span>{% endif %}
       </a>
     </li>

@@ -19,7 +19,7 @@ def _write(tmp_path, data):
 
 
 def _real():
-    return json.loads(REAL.read_text())
+    return json.loads(REAL.read_text(encoding="utf-8"))
 
 
 def _bots(engine):

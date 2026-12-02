@@ -109,9 +109,20 @@ async def bot_chat_ws(websocket: WebSocket, match_id: int) -> None:
 def match_messages(
     match_id: int, user: User = Depends(current_user), db: DBSession = Depends(get_db)
 ) -> dict[str, Any]:
+    from app.services import couple as couple_service
+
     match = db.get(Match, match_id)
     if match is None or match.user_id != user.id:
         raise HTTPException(status_code=403, detail="That chat does not belong to you.")
+    if couple_service.partner_target(db, match) is not None:
+        # Couple match: one shared conversation across both Match rows.
+        rows = couple_service.couple_rows(db, match)
+        return {
+            "couple": True,
+            "ghosted": False,
+            "unmatched": False,
+            "messages": [couple_service.serialize_couple_message(m, user.id) for m in rows],
+        }
     bot_chat.recover_overdue(match, db)  # send an overdue reply / treat silence as ghosting
     rows = db.exec(
         select(Message)

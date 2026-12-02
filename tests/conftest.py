@@ -4,6 +4,9 @@ import os
 os.environ.setdefault("COOKIE_SECRET", "test-secret")
 os.environ.setdefault("REPLY_MODE", "scripted")
 os.environ.setdefault("REPLY_JITTER", "false")  # exact delays in tests
+# Force, not setdefault: a value already in this process (e.g. leaked from .env
+# tooling) must not win in tests.
+os.environ["DEFAULT_SPEED_MULTIPLIER"] = "6"
 
 import pytest
 from sqlalchemy.pool import StaticPool
