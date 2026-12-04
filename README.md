@@ -146,11 +146,6 @@ docs/, .kiro/specs/               requirements, design, tasks (kept in sync), NE
 Dockerfile, fly.toml              deployment
 ```
 
-## Kiro setup
-- `.kiro/specs/couples-dating-app-simulator/`: the spec (requirements, design with correctness properties, tasks).
-- `.kiro/steering/soulmatch.md`: project rules Kiro follows in every session (privacy, agent limits, offline tests, deploy rules).
-- `.kiro/hooks/`: runs the tests before Kiro finishes a turn with Python changes, blocks commits that contain secrets, blocks `fly deploy` without `--ha=false`, and keeps the spec copies in `docs/` and `.kiro/specs/` in sync.
-
 ## Docs
 - [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): current state and what is left
 - [docs/requirements.md](docs/requirements.md), [docs/design.md](docs/design.md), [docs/tasks.md](docs/tasks.md): the spec, mirrored in `.kiro/specs/couples-dating-app-simulator/`
