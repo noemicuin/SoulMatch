@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep the spec copies in sync",
+      "trigger": "PostFileSave",
+      "description": "When a spec file in docs/ is saved, remind Kiro to copy it to .kiro/specs so both copies match.",
+      "matcher": "docs/(requirements|design|tasks)\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec file in docs/ was just saved. Copy docs/requirements.md, docs/design.md and docs/tasks.md to .kiro/specs/couples-dating-app-simulator/ so the two copies stay identical, and mention it in your summary."
+      }
+    }
+  ]
+}

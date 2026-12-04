@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Deploy to one machine only",
+      "trigger": "PreToolUse",
+      "description": "Block 'fly deploy' unless it includes --ha=false, because SoulMatch keeps chat connections and reply timers in memory and must run on one machine.",
+      "matcher": "execute_bash",
+      "action": {
+        "type": "command",
+        "command": ".kiro/hooks/scripts/guard_fly_deploy.sh",
+        "timeout": 30
+      }
+    }
+  ]
+}

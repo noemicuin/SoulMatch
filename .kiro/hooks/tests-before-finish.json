@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests before finishing",
+      "trigger": "Stop",
+      "description": "When Kiro ends a turn after changing Python code in app/, tests/ or scripts/, run the offline pytest suite. If anything fails, Kiro keeps working with the failures as the reason.",
+      "action": {
+        "type": "command",
+        "command": ".kiro/hooks/scripts/tests_before_stop.sh",
+        "timeout": 180
+      }
+    }
+  ]
+}
